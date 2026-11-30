@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -30,9 +30,9 @@ const PHONE_APP =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly loading = inject(PageLoader).visible;
+  private readonly loading = inject(PageLoader).visible;
   /** The installed app on a phone: its own loaders (the website keeps the thin top bar). */
-  private readonly phoneApp =
+  protected readonly phoneApp =
     isPlatformBrowser(inject(PLATFORM_ID)) &&
     typeof matchMedia === 'function' &&
     matchMedia(PHONE_APP).matches;
@@ -56,6 +56,12 @@ export class App {
       : EMPTY,
     { initialValue: false },
   );
+  /** The phone app shows the BiteBox loader for slow API calls and page changes alike. */
+  protected readonly brandLoading = computed(
+    () => this.phoneApp && (this.loading() || this.changingPage()),
+  );
+  /** The website keeps the thin top bar for slow API calls. */
+  protected readonly barLoading = computed(() => !this.phoneApp && this.loading());
 
   constructor() {
     // Started with the app (not with a lazy page): the install prompt can fire at any time,
