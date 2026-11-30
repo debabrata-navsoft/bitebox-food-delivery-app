@@ -7,8 +7,8 @@
         <strong>{{ o.riderName || 'The rider' }}</strong>
         {{ stage() || 'has this order' }}
         @if (route(); as r) {
-          · about {{ r.distanceMeters | distance }} by road, arriving in about
-          <strong>{{ minutes(r.durationSeconds) }} min</strong>
+          · {{ r.distanceMeters | distance }} by road, about
+          <strong>{{ minutes(r.durationSeconds) }} min</strong> away
         } @else if (away(); as m) {
           · about {{ m | distance }} away
         }
@@ -26,6 +26,7 @@
     <bb-tracking-map
       class="map"
       [restaurant]="t.restaurant()"
+      [destination]="t.destination()"
       [rider]="t.rider()"
       [riderStale]="t.riderStale()"
       [riderAccuracy]="t.riderAccuracy()"
@@ -48,7 +49,7 @@
       @if (route()) {
         Road time is an estimate without live traffic.
       }
-      The customer's exact address is not shown.
+      The customer's phone and written address are not shown.
     </p>
   </div>
 } @else {

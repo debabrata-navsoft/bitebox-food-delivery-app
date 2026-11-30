@@ -27,7 +27,13 @@ export const AT_OR_TO_RESTAURANT: OrderStatus[] = ['assigned', 'arrived_at_resta
 export type OrderCounts = Partial<Record<OrderStatus, number>>;
 
 export interface RestaurantOrder extends Omit<Order, 'deliveryAddress' | 'rider'> {
-  deliveryAddress: { recipientName: string; area?: string; city: string };
+  deliveryAddress: {
+    recipientName: string;
+    area?: string;
+    city: string;
+    /** The customer's pin, only while the rider carries the order (for the route on the map). */
+    location?: { type: 'Point'; coordinates: [number, number] };
+  };
   riderAssigned: boolean;
   /** The assigned rider's first name (who collects it). */
   riderName?: string | null;
@@ -51,7 +57,8 @@ export type RestaurantAction = 'confirmed' | 'rejected' | 'preparing' | 'ready_f
 
 // Rider
 /** `resubmission_requested`: BiteBox asked for documents again. Riders go online once approved. */
-export type RiderVerificationStatus = 'pending' | 'approved' | 'rejected' | 'resubmission_requested';
+export type RiderVerificationStatus =
+  'pending' | 'approved' | 'rejected' | 'resubmission_requested';
 /**
  * What people see: a pending rider who has not sent everything yet (documents, bank account,
  * address, vehicle; the API's `submitted`) is "not submitted", not "in review".
@@ -61,7 +68,8 @@ export type RiderReviewState = RiderVerificationStatus | 'not_submitted';
 export const riderReviewState = (v: {
   status: RiderVerificationStatus;
   submitted?: boolean;
-}): RiderReviewState => (v.status === 'pending' && v.submitted === false ? 'not_submitted' : v.status);
+}): RiderReviewState =>
+  v.status === 'pending' && v.submitted === false ? 'not_submitted' : v.status;
 
 export const RIDER_VERIFICATION_LABEL: Record<RiderReviewState, string> = {
   not_submitted: 'Not submitted',
@@ -188,7 +196,16 @@ export interface AdminRider {
 
 /** GET /admin/delivery-partners/{id}. */
 export interface AdminRiderDetail {
-  user: { id: string; name: string; email: string; phone?: string; status: 'active' | 'suspended'; statusReason?: string | null; avatarUrl?: string; createdAt: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    status: 'active' | 'suspended';
+    statusReason?: string | null;
+    avatarUrl?: string;
+    createdAt: string;
+  };
   profile: RiderProfile;
 }
 

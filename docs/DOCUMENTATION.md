@@ -443,7 +443,7 @@ To add a permission, add it in `config/permissions.js` and to the frontend `Perm
 
 | View | Who | Shows |
 |---|---|---|
-| `presentForRestaurant` | Restaurant | The customer's name and area, never their phone or exact address |
+| `presentForRestaurant` | Restaurant | The customer's name and area, never their phone or written address; the map pin only while the rider carries the order (picked up, on the way), for the route on the tracking map |
 | `presentForRider` | Rider | The full drop-off address and phone, only once the rider is carrying the order |
 | `presentWithRider` | Customer and admin | The order plus rider details |
 
@@ -977,7 +977,7 @@ Customer screens: `/offers` (signed-in customers, filter by kind), the offer rib
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | GET | `/my/restaurant/orders` | restaurant | `?view=active\|history` |
-| GET | `/my/restaurant/orders/{id}` | restaurant | One order (no customer phone or exact address) |
+| GET | `/my/restaurant/orders/{id}` | restaurant | One order (no customer phone or written address; the map pin only while the rider carries it) |
 | PATCH | `/my/restaurant/orders/{id}/status` | restaurant | Accept (`prepMinutes`), reject, preparing, ready |
 | GET | `/my/restaurant/stats` | restaurant | Dashboard figures (orders, today, sales, average order, rating) |
 | GET | `/my/restaurant/earnings` | restaurant | Earnings (`?days=`) |

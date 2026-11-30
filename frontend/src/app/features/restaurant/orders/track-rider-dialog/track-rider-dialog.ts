@@ -21,8 +21,9 @@ const STAGE: Partial<Record<RestaurantOrder['status'], string>> = {
 };
 
 /**
- * The restaurant follows the rider carrying one of its orders: live position and trail on a map,
- * and whose order it is. The customer appears by name and area only (never the exact address).
+ * The restaurant follows the rider carrying one of its orders: live position, trail and route on
+ * a map (to the restaurant, then to the customer's pin), and whose order it is. The customer
+ * appears by name and area; never their phone or written address.
  */
 @Component({
   selector: 'bb-track-rider-dialog',
@@ -38,11 +39,12 @@ export class TrackRiderDialog {
   protected readonly t = deliveryTracking(this.order);
 
   protected readonly stage = computed(() => STAGE[this.order()?.status ?? 'assigned'] ?? null);
-  private readonly coming = computed(() => this.order()?.status === 'assigned');
-  /** The rider's road route to the restaurant (estimate), while coming to collect. */
-  protected readonly route = computed(() => (this.coming() ? this.t.remaining() : null));
-  /** Straight-line distance to the restaurant, for when no road route is available. */
-  protected readonly away = computed(() => (this.coming() ? this.t.straightLineToTarget() : null));
+  /** At the counter there is no trip; otherwise the rider rides to the restaurant or customer. */
+  private readonly riding = computed(() => this.order()?.status !== 'arrived_at_restaurant');
+  /** The rider's road route to their next stop (estimate; null until there is a rider). */
+  protected readonly route = computed(() => (this.riding() ? this.t.remaining() : null));
+  /** Straight-line distance to the next stop, for when no road route is available. */
+  protected readonly away = computed(() => (this.riding() ? this.t.straightLineToTarget() : null));
   protected readonly minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
 }
 

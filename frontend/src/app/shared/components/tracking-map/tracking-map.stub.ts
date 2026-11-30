@@ -4,6 +4,7 @@ import { Component, input } from '@angular/core';
 @Component({ selector: 'bb-tracking-map', template: '' })
 export class TrackingMapStub {
   readonly restaurant = input<unknown>();
+  readonly destination = input<unknown>();
   readonly rider = input<unknown>();
   readonly riderStale = input(false);
   readonly riderAccuracy = input<number | null>(null);

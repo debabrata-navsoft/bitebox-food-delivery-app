@@ -70,7 +70,7 @@ describe('TrackRiderDialog', () => {
     await fixture.whenStable();
     expect(el.textContent).toContain('This order is no longer out with a rider.');
   });
-  it("shows the rider's road route to the restaurant and when they arrive, while coming to collect", async () => {
+  it("shows the rider's road route to each stop: the restaurant, then the customer's pin", async () => {
     const path = [
       { latitude: 18.53, longitude: 73.86 },
       { latitude: 18.52, longitude: 73.85 },
@@ -81,14 +81,26 @@ describe('TrackRiderDialog', () => {
       route: { distanceMeters: 2600, durationSeconds: 470, straightLineMeters: 2100, path },
     });
     const map = () => fixture.debugElement.query((d) => d.name === 'bb-tracking-map');
-    expect(el.querySelector('.summary')!.textContent!.replace(/\s+/g, ' ')).toContain(
-      'about 2.6 km by road, arriving in about 8 min',
-    );
+    const summary = () => el.querySelector('.summary')!.textContent!.replace(/\s+/g, ' ');
+    expect(summary()).toContain('2.6 km by road, about 8 min away');
     expect(map().componentInstance.route()).toEqual(path);
+    expect(map().componentInstance.destination()).toBeNull(); // no customer pin before pickup
 
-    current.set(order('picked_up')); // collected: no route to the restaurant any more
+    current.set(order('arrived_at_restaurant')); // waiting at the counter: no route
     await fixture.whenStable();
-    expect(el.querySelector('.summary')!.textContent).not.toContain('by road');
+    expect(summary()).not.toContain('by road');
     expect(map().componentInstance.route()).toBeNull();
+
+    // Collected: the API now includes the customer's pin, and the route leads there.
+    const pin = { type: 'Point', coordinates: [73.9, 18.5] };
+    const collected = order('on_the_way');
+    current.set({
+      ...collected,
+      deliveryAddress: { ...collected.deliveryAddress, location: pin },
+    } as RestaurantOrder);
+    await fixture.whenStable();
+    expect(map().componentInstance.destination()).toEqual({ latitude: 18.5, longitude: 73.9 });
+    expect(summary()).toContain('Kiran is on the way to the customer · 2.6 km by road');
+    expect(map().componentInstance.route()).toEqual(path);
   });
 });

@@ -146,3 +146,22 @@ def test_arrival_far_from_the_restaurant_is_flagged_for_admins(w: World) -> None
     far = admin.get(f"/api/v1/admin/orders/{other}").json()["data"]["order"]
     assert far["arrivalDistanceMeters"] > 1500
     assert far["arrivedFar"] is True
+
+
+def test_the_restaurant_gets_the_customer_pin_only_while_the_rider_carries_the_order(
+    w: World,
+) -> None:
+    from apps.orders.presenters import present_for_restaurant
+
+    def address() -> dict[str, Any]:
+        return present_for_restaurant(Order.objects.get(pk=order_id))["delivery_address"]
+
+    order_id = assigned(w)
+    pin = Order.objects.get(pk=order_id).delivery_address["location"]
+    assert "location" not in address()  # coming to collect: no route to the customer yet
+    for status in ("picked_up", "on_the_way"):
+        assert w.rider_set(w.r, order_id, status).status_code == 200
+        assert address()["location"] == pin
+        assert set(address()) == {"recipient_name", "area", "city", "location"}  # no phone
+    assert w.rider_set(w.r, order_id, "delivered").status_code == 200
+    assert "location" not in address()

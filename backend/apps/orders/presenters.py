@@ -270,12 +270,12 @@ def present_with_rider(order: Order, *, for_customer: bool = False) -> dict[str,
 
 def present_for_restaurant(order: Order) -> dict[str, Any]:
     data = order_json(order)
-    a = order.delivery_address
-    data["delivery_address"] = {
-        "recipient_name": a.get("recipient_name"),
-        "area": a.get("area"),
-        "city": a.get("city"),
-    }
+    # Never the phone or the written address; the pin only while the rider carries the order
+    # (the restaurant follows the route to the customer).
+    fields = ["recipient_name", "area", "city"]
+    if order.status in (S.PICKED_UP, S.ON_THE_WAY):
+        fields.append("location")
+    data["delivery_address"] = {f: order.delivery_address.get(f) for f in fields}
     data["rider_assigned"] = bool(order.delivery_partner_id)
     # Who will collect it: the first name only (no phone; the rider is not the restaurant's user).
     rider = order.delivery_partner if order.delivery_partner_id else None
