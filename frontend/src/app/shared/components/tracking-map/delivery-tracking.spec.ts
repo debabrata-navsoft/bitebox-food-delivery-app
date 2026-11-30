@@ -109,7 +109,7 @@ describe('deliveryTracking', () => {
       expect(get).toHaveBeenCalledTimes(1);
       expect(t.rider()).toEqual({ latitude: 12.96, longitude: 77.635 });
 
-      await vi.advanceTimersByTimeAsync(10_000);
+      await vi.advanceTimersByTimeAsync(5_000);
       TestBed.tick();
       expect(get).toHaveBeenCalledTimes(2);
       expect(t.rider()).toEqual({ latitude: 12.955, longitude: 77.635 });

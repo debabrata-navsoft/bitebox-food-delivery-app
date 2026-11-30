@@ -18,8 +18,12 @@ import {
   TRACKED_STATUSES,
 } from '../../../core/models/order-management.models';
 
-/** Without a live connection, the customer's map re-reads the rider's position this often. */
-const FALLBACK_POLL_MS = 10_000;
+/**
+ * Without a live connection (a host without WebSockets), maps re-read the rider's position this
+ * often: close to how often a moving rider's phone sends one, yet longer than a slow response
+ * (a poll still running when the next one starts is cancelled).
+ */
+const FALLBACK_POLL_MS = 5_000;
 
 /** A position older than this is shown as stale ("last seen 3 min ago"). */
 export const STALE_AFTER_MS = 90_000;
