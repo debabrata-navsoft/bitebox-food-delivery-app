@@ -63,8 +63,9 @@ registration_checks: list[RegistrationCheck] = []
 def _create_session(user: User, meta: RequestMeta, family: str | None = None) -> str:
     raw = random_token()
     # Validate IP before saving — Vercel may send IPv6-mapped or forwarded addresses.
-    from django.core.validators import validate_ipv46_address
     from django.core.exceptions import ValidationError as DjangoValidationError
+    from django.core.validators import validate_ipv46_address
+
     ip = meta.ip
     if ip:
         try:

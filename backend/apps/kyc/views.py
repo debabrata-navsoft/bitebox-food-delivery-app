@@ -6,7 +6,7 @@ admin who reviews that kind of partner, and every admin view is audited.
 
 from typing import Any
 
-from django.http import FileResponse
+from django.http import HttpResponse
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.parsers import MultiPartParser
@@ -61,11 +61,11 @@ class ReviewInput(serializers.Serializer):
     note = serializers.CharField(required=False, allow_blank=True, max_length=500, default="")
 
 
-def file_response(doc: KycDocument) -> FileResponse:
-    path = storage.path_of(doc.file_name)
-    if not path.is_file():
+def file_response(doc: KycDocument) -> HttpResponse:
+    data = storage.read(doc.file_name)
+    if data is None:
         raise ApiError.not_found("The file is missing. Ask for it to be uploaded again.")
-    response = FileResponse(path.open("rb"), content_type=doc.content_type)
+    response = HttpResponse(data, content_type=doc.content_type)
     extension = doc.file_name.rsplit(".", 1)[1]
     response["Content-Disposition"] = f'inline; filename="{doc.kind}.{extension}"'
     response["Cache-Control"] = "private, no-store"
@@ -131,7 +131,7 @@ class MyDocumentFileView(APIView):
     @extend_schema(
         tags=["KYC"], responses={(200, "application/octet-stream"): bytes, **errors(401, 403, 404)}
     )
-    def get(self, request: Request, id: str) -> FileResponse:
+    def get(self, request: Request, id: str) -> HttpResponse:
         return file_response(services.own_document(current_user(request), parse_id(id)))
 
 
@@ -209,7 +209,7 @@ class AdminDocumentFileView(APIView):
         responses={(200, "application/octet-stream"): bytes, **errors(401, 403, 404)},
     )
     @audited("kyc.document.view", "kyc_document", lambda req: "Viewed a KYC document")
-    def get(self, request: Request, id: str) -> FileResponse:
+    def get(self, request: Request, id: str) -> HttpResponse:
         doc = services.document_for_admin(parse_id(id))
         _reviewable(current_user(request), doc.user)
         return file_response(doc)

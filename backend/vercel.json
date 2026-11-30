@@ -4,12 +4,30 @@
     {
       "src": "api/index.py",
       "use": "@vercel/python"
+    },
+    {
+      "src": "api/ws.py",
+      "use": "@vercel/python"
     }
   ],
   "routes": [
     {
+      "src": "/ws/?",
+      "dest": "api/ws.py"
+    },
+    {
       "src": "/(.*)",
       "dest": "api/index.py"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/v1/cron/frequent",
+      "schedule": "35 18 * * *"
+    },
+    {
+      "path": "/api/v1/cron/daily",
+      "schedule": "30 21 * * *"
     }
   ]
 }

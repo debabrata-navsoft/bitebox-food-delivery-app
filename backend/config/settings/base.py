@@ -137,11 +137,17 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = "UTC"
-CELERY_TASK_ALWAYS_EAGER = False
+# A host without a worker (Vercel): run tasks (notification deliveries) inside the request
+# instead of queueing them on a broker nobody reads (CELERY_TASK_ALWAYS_EAGER=true).
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 # Fail fast when the broker is unreachable (health checks, web requests that enqueue tasks)
 # instead of retrying for seconds; workers reconnect on their own.
 CELERY_BROKER_CONNECTION_TIMEOUT = 2
 CELERY_BROKER_TRANSPORT_OPTIONS = {"max_retries": 1, "interval_start": 0, "interval_step": 0.5}
+
+# Scheduled jobs on a host without Celery beat: GET /api/v1/cron/<group> with
+# `Authorization: Bearer CRON_SECRET` (Vercel Cron sends it). Empty turns the endpoint off.
+CRON_SECRET = env.str("CRON_SECRET", default="")
 
 # ---------------------------------------------------------------------------
 # Time, language, static files

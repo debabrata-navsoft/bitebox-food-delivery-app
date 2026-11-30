@@ -2,6 +2,7 @@ from django.urls import URLPattern, URLResolver, include, path, re_path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from apps.uploads.views import serve_image
+from common.cron import CronView
 from common.exceptions import route_not_found
 from common.health import HealthView, LiveView, ReadyView
 
@@ -9,6 +10,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("health", HealthView.as_view(), name="health"),
     path("health/live", LiveView.as_view(), name="health-live"),
     path("health/ready", ReadyView.as_view(), name="health-ready"),
+    path("cron/<str:group>", CronView.as_view(), name="cron"),
     path("", include("apps.accounts.urls")),
     path("", include("apps.restaurants.urls")),
     path("", include("apps.menus.urls")),

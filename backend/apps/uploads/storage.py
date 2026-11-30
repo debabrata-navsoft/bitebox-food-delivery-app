@@ -48,17 +48,24 @@ class LocalStorage:
         return f"{settings.PUBLIC_BASE_URL}/uploads/images/{name}"
 
 
+def configure_cloudinary() -> None:
+    """The account from settings (images here, KYC documents in apps/kyc/storage.py)."""
+    import cloudinary
+
+    cloudinary.config(
+        cloud_name=settings.CLOUDINARY_CLOUD_NAME,
+        api_key=settings.CLOUDINARY_API_KEY,
+        api_secret=settings.CLOUDINARY_API_SECRET,
+        secure=True,
+    )
+
+
 class CloudinaryStorage:
     def save(self, data: bytes, extension: str) -> str:
         import cloudinary
         import cloudinary.uploader
 
-        cloudinary.config(
-            cloud_name=settings.CLOUDINARY_CLOUD_NAME,
-            api_key=settings.CLOUDINARY_API_KEY,
-            api_secret=settings.CLOUDINARY_API_SECRET,
-            secure=True,
-        )
+        configure_cloudinary()
         result = cloudinary.uploader.upload(
             data,
             folder=settings.CLOUDINARY_FOLDER,

@@ -42,7 +42,7 @@ class KycDocument(BaseModel):
     kind = models.CharField(max_length=24, choices=DocumentKind.choices)
     number_encrypted = models.TextField(blank=True, default="")
     number_last4 = models.CharField(max_length=4, blank=True, default="")
-    file_name = models.CharField(max_length=80)  # in PRIVATE_UPLOAD_DIR/kyc
+    file_name = models.CharField(max_length=80)  # apps/kyc/storage.py (local or `cld:` Cloudinary)
     content_type = models.CharField(max_length=40)
     size = models.PositiveIntegerField()
     status = models.CharField(

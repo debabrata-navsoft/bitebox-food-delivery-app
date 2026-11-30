@@ -30,6 +30,7 @@ PUBLIC = {
     ("api/v1/health", "get"),
     ("api/v1/health/live", "get"),
     ("api/v1/health/ready", "get"),
+    ("api/v1/cron/<str:group>", "get"),  # authorised by CRON_SECRET, not a user; else 404
     ("api/v1/auth/register", "post"),
     ("api/v1/auth/register/code", "post"),
     ("api/v1/auth/methods", "get"),
