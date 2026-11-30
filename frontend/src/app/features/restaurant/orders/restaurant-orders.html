@@ -21,24 +21,12 @@
     <a class="bb-btn" routerLink="/restaurant/details">Add restaurant details</a>
   </bb-empty-state>
 } @else {
-  <!-- Every stage as a tile with its icon and live count. -->
-  <div class="stage-tiles" role="group" aria-label="Order stage">
-    @for (s of stages(); track s.id) {
-      <button
-        type="button"
-        class="stage"
-        [class.active]="tab() === s.id"
-        [attr.aria-pressed]="tab() === s.id"
-        (click)="selectTab(s.id)"
-      >
-        <np-icon [name]="s.icon" class="mat-icon" />
-        <span class="stage-label">{{ s.label }}</span>
-        @if (s.count) {
-          <span class="stage-count" [attr.aria-label]="s.count + ' orders'">{{ s.count }}</span>
-        }
-      </button>
-    }
-  </div>
+  <bb-status-tiles
+    [tiles]="stages()"
+    [value]="tab()"
+    (valueChange)="selectTab($any($event))"
+    label="Order stage"
+  />
 
   @if (board.error(); as message) {
     <div class="bb-alert error" role="alert">

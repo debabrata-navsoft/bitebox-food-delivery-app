@@ -89,7 +89,13 @@ export class AdminOrders {
     },
     { label: 'Restaurant', value: (o) => o.restaurantSnapshot.name, sub: itemCount },
     { label: 'Placed', date: (o) => o.createdAt, dateFormat: DATE_TIME, nowrap: true },
-    { label: 'Payment', value: (o) => (o.paymentMethod === 'cod' ? 'Cash' : 'Online') },
+    {
+      label: 'Payment',
+      badge: (o) =>
+        o.paymentMethod === 'cod'
+          ? { label: 'Cash', tone: 'warn' }
+          : { label: 'Online', tone: 'info' },
+    },
     { label: 'Total', paise: (o) => o.pricing.totalPaise, strong: true },
     { label: 'Status', key: 'status' },
   ];

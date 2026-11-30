@@ -1,0 +1,15 @@
+@for (t of tiles(); track t.id) {
+  <button
+    type="button"
+    class="tile"
+    [class.active]="value() === t.id"
+    [attr.aria-pressed]="value() === t.id"
+    (click)="value.set(t.id)"
+  >
+    <np-icon [name]="t.icon" class="mat-icon" />
+    <span>{{ t.label }}</span>
+    @if (t.count) {
+      <span class="count" [attr.aria-label]="t.count + ' items'">{{ t.count }}</span>
+    }
+  </button>
+}

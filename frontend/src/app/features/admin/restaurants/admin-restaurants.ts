@@ -1,4 +1,4 @@
-import { TabsComponent } from 'nexprime';
+import { StatusTiles } from '../../../shared/components/status-tiles/status-tiles';
 import { AuthService } from '../../../core/auth/auth.service';
 import {
   ChangeDetectionStrategy,
@@ -31,17 +31,17 @@ import {
   TableColumn,
 } from '../../../shared/components/data-table/data-table';
 
-const TABS: { status: RestaurantStatus; label: string }[] = [
-  { status: 'pending', label: 'Pending' },
-  { status: 'approved', label: 'Approved' },
-  { status: 'rejected', label: 'Rejected' },
-  { status: 'resubmission_requested', label: 'Documents needed' },
-  { status: 'suspended', label: 'Suspended' },
+const TABS: { status: RestaurantStatus; label: string; icon: string }[] = [
+  { status: 'pending', label: 'Pending', icon: 'hourglass' },
+  { status: 'approved', label: 'Approved', icon: 'circle-check' },
+  { status: 'rejected', label: 'Rejected', icon: 'circle-x' },
+  { status: 'resubmission_requested', label: 'Documents needed', icon: 'file-warning' },
+  { status: 'suspended', label: 'Suspended', icon: 'ban' },
 ];
 
 @Component({
   selector: 'bb-admin-restaurants',
-  imports: [TabsComponent, ListEmpty, ListToolbar, PageHeader, DataTable, BbEmpty],
+  imports: [StatusTiles, ListEmpty, ListToolbar, PageHeader, DataTable, BbEmpty],
   templateUrl: './admin-restaurants.html',
   styleUrl: './admin-restaurants.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,13 +128,13 @@ export class AdminRestaurants implements OnInit {
     this.list.load(1);
   }
 
-  /** The status tabs, with each status's count as the badge. */
+  /** The status tiles, with each status's count. */
   protected readonly tabItems = computed(() =>
     TABS.map((t) => ({
       id: t.status,
       label: t.label,
-      content: '',
-      badge: this.counts()?.[t.status],
+      icon: t.icon,
+      count: this.counts()?.[t.status],
     })),
   );
 

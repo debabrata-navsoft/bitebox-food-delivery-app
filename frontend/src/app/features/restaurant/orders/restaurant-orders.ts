@@ -10,6 +10,7 @@ import { askPrepTime } from './accept-dialog/accept-dialog';
 import { openNearbyRiders } from './nearby-riders-dialog/nearby-riders-dialog';
 import { openTrackRider } from './track-rider-dialog/track-rider-dialog';
 import { ButtonComponent, IconComponent } from 'nexprime';
+import { StatusTiles } from '../../../shared/components/status-tiles/status-tiles';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -74,6 +75,7 @@ const NEXT: Partial<
     RouterLink,
     ButtonComponent,
     IconComponent,
+    StatusTiles,
     NpIconPipe,
     EmptyState,
     DataTable,

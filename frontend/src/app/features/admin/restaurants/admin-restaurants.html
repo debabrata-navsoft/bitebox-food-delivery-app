@@ -3,12 +3,11 @@
   subtitle="Review new applications and manage live restaurants."
 />
 
-<np-tabs
-  class="bb-tab-strip"
-  variant="underline"
-  [tabs]="tabItems()"
-  [activeTab]="tabs[activeTab()].status"
-  (activeTabChange)="selectTabId($event)"
+<bb-status-tiles
+  [tiles]="tabItems()"
+  [value]="tabs[activeTab()].status"
+  (valueChange)="selectTabId($event)"
+  label="Restaurant status"
 />
 
 <bb-list-toolbar
