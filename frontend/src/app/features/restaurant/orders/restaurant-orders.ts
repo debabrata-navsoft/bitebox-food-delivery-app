@@ -9,11 +9,7 @@ import { NpIconPipe } from '../../../shared/pipes/np-icon-name';
 import { askPrepTime } from './accept-dialog/accept-dialog';
 import { openNearbyRiders } from './nearby-riders-dialog/nearby-riders-dialog';
 import { openTrackRider } from './track-rider-dialog/track-rider-dialog';
-import {
-  ButtonComponent,
-  ButtonToggleComponent,
-  IconComponent,
-} from 'nexprime';
+import { ButtonComponent, IconComponent } from 'nexprime';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,16 +46,17 @@ import { BbDialog } from '../../../shared/dialog/bb-dialog';
 
 type Tab = 'new' | 'preparing' | 'ready' | 'out' | 'history';
 
-const TABS: { id: Tab; label: string; statuses: OrderStatus[] }[] = [
-  { id: 'new', label: 'New', statuses: ['pending'] },
-  { id: 'preparing', label: 'Preparing', statuses: ['confirmed', 'preparing'] },
+const TABS: { id: Tab; label: string; icon: string; statuses: OrderStatus[] }[] = [
+  { id: 'new', label: 'New', icon: 'bell-ring', statuses: ['pending'] },
+  { id: 'preparing', label: 'Preparing', icon: 'chef-hat', statuses: ['confirmed', 'preparing'] },
   {
     id: 'ready',
     label: 'Ready for pickup',
+    icon: 'package-check',
     statuses: ['ready_for_pickup', 'assigned', 'arrived_at_restaurant'],
   },
-  { id: 'out', label: 'Out for delivery', statuses: ['picked_up', 'on_the_way'] },
-  { id: 'history', label: 'History', statuses: [] },
+  { id: 'out', label: 'Out for delivery', icon: 'bike', statuses: ['picked_up', 'on_the_way'] },
+  { id: 'history', label: 'History', icon: 'history', statuses: [] },
 ];
 
 const NEXT: Partial<
@@ -76,7 +73,6 @@ const NEXT: Partial<
     DatePipe,
     RouterLink,
     ButtonComponent,
-    ButtonToggleComponent,
     IconComponent,
     NpIconPipe,
     EmptyState,
@@ -144,12 +140,9 @@ export class RestaurantOrders {
   protected readonly countFor = (tab: (typeof TABS)[number]) =>
     tab.statuses.reduce((sum, s) => sum + (this.board.board()?.counts[s] ?? 0), 0);
 
-  /** The stage tabs, with live counts in the labels ("New (2)"). */
-  protected readonly tabOptions = computed(() =>
-    TABS.map((t) => {
-      const n = t.id === 'history' ? 0 : this.countFor(t);
-      return { value: t.id, label: n ? `${t.label} (${n})` : t.label };
-    }),
+  /** The stage tiles, with their live counts. */
+  protected readonly stages = computed(() =>
+    TABS.map((t) => ({ ...t, count: t.id === 'history' ? 0 : this.countFor(t) })),
   );
 
   protected readonly shown = computed(() => {
@@ -164,10 +157,7 @@ export class RestaurantOrders {
       .subscribe(() => this.now.set(Date.now()));
   }
 
-  /** np-button-toggle emits a value, an array (multiple mode) or null (deselected): keep the tab. */
-  protected selectTab(value: Tab | Tab[] | null): void {
-    const tab = Array.isArray(value) ? value[0] : value;
-    if (!tab) return;
+  protected selectTab(tab: Tab): void {
     this.tab.set(tab);
     if (tab === 'history' && !this.historyList.data()) this.historyList.load(1);
   }

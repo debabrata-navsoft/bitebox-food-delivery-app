@@ -37,3 +37,17 @@ p {
     }
   }
 }
+
+// `class="inline-actions"`: a page with one short action keeps it beside the title on phones too
+// (top right), instead of on a row of its own.
+:host(.inline-actions) {
+  @include bp.phone-only {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+
+    .actions {
+      flex: none;
+      width: auto;
+    }
+  }
+}

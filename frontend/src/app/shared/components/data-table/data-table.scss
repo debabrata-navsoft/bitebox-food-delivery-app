@@ -36,6 +36,17 @@ td.center {
   text-align: center;
 }
 
+// Phones: rows are cards with each value on the right of its label (styles.scss, `.bb-table`),
+// whatever the column's desktop alignment; the first cell is the card's title, on the left.
+@include bp.phone-only {
+  td.center {
+    text-align: right;
+  }
+  td:not(:first-child) .cell {
+    justify-content: flex-end;
+  }
+}
+
 // A sortable heading: the label, black, and on hover a black arrow showing the order now; a click
 // flips it. A column the user clicked keeps its arrow.
 .sort {

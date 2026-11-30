@@ -1,7 +1,16 @@
+@use 'breakpoints' as bp;
+
 // Order status above whether it is paid.
 .badges {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--bb-space-1);
+
+  // Phones: side by side on the right of the "Status" label, like every value in the card.
+  @include bp.phone-only {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }

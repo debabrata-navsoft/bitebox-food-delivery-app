@@ -732,33 +732,6 @@ np-pagination {
 
 // np-tabs used as a tab strip only: its panel takes text content, so screens render their own
 // content below and the built-in (empty) panel is hidden.
-// A segmented np-button-toggle that would overflow on phones (e.g. order stages): there it
-// becomes wrapping pills so every option stays visible. Selectors outrank NexPrime's emulated ones.
-@include bp.phone-only {
-  np-button-toggle.bb-toggle-wrap .toggle-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--bb-space-2);
-    overflow: visible;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  np-button-toggle.bb-toggle-wrap .toggle-group .toggle-button {
-    height: 36px;
-    padding-inline: 14px;
-    border: 1px solid var(--ui-border-strong);
-    border-radius: 999px;
-    background: var(--ui-surface);
-  }
-
-  np-button-toggle.bb-toggle-wrap .toggle-group .toggle-button--selected {
-    border-color: var(--ui-primary);
-    background: var(--ui-primary-soft);
-  }
-}
-
 np-tabs.bb-tab-strip .tab-panel {
   display: none;
 }
@@ -1622,9 +1595,12 @@ bb-list-toolbar + .bb-card {
   tbody tr:last-child td {
     border-bottom: 0;
   }
-  // …unless the pagination follows: then the columns end on a line above it.
-  .bb-table-scroll:is(:has(+ np-pagination), :has(+ mat-paginator)) > & tbody tr:last-child td {
-    border-bottom: 1px solid var(--bb-table-rule);
+  // …unless the pagination follows: then the columns end on a line above it (not on phones,
+  // where rows are cards and every cell of the last card would get a line).
+  @include bp.tablet-up {
+    .bb-table-scroll:is(:has(+ np-pagination), :has(+ mat-paginator)) > & tbody tr:last-child td {
+      border-bottom: 1px solid var(--bb-table-rule);
+    }
   }
   tbody tr.clickable {
     cursor: pointer;
@@ -1875,10 +1851,11 @@ bb-list-toolbar + .bb-card {
 
 // Phones: each `.bb-table` row becomes a card. The first cell is the title; every other
 // cell shows its column name (`data-label`, set by the TableLabels directive) on the left
-// and its value on the right. A single row action (menu, button or badge) sits in the
-// top-right corner beside the title; several actions form a right-aligned row at the foot.
-// (`mat-menu` stays in the DOM beside its trigger but takes no space, so it isn't counted.)
-$single-action: ':not(:has(> :nth-child(2):not(mat-menu)))';
+// and its value on the right. A single row action (menu, button or badge) sits beside the
+// title, centred on it; several actions form a right-aligned row at the foot.
+// (A `mat-menu` or `np-menu` popup stays in the DOM beside its trigger but takes no space, so
+// it isn't counted.)
+$single-action: ':not(:has(> :nth-child(2):not(mat-menu, np-menu)))';
 $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
 
 @include bp.phone-only {
@@ -1897,21 +1874,19 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
       &:last-child {
         border-bottom: 0;
       }
+      // With actions: a grid, so a single action sits beside the title, centred on it whatever
+      // the title's height (a photo, a sub-line); every other cell spans the card.
       &:has(> td.actions) {
-        position: relative;
-      }
-      // The title keeps clear of a corner action: 44px for an icon button, 104px for a
-      // compact text button (and at least its height, so it never overlaps a value).
-      &:has(> td.actions > .mat-mdc-icon-button:only-child),
-      &:has(> td.actions > .mat-mdc-icon-button:first-child + mat-menu:last-child) {
-        > td:first-child {
-          padding-right: 44px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--bb-space-2);
+
+        > td {
+          grid-column: 1 / -1;
         }
-      }
-      &:has(> td.actions > #{$text-button}:only-child) > td:first-child {
-        padding-right: 104px;
-        min-height: 32px;
-        box-sizing: content-box;
+        > td:first-child {
+          grid-column: 1;
+        }
       }
     }
     tbody td {
@@ -1950,14 +1925,9 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
         height: 32px;
       }
       &#{$single-action} {
-        position: absolute;
-        top: 6px;
-        right: 8px;
+        grid-area: 1 / 2;
+        align-self: center;
         padding: 0;
-      }
-      &#{$single-action}:not(:has(.mat-mdc-icon-button)) {
-        top: 12px;
-        right: 16px;
       }
       &:not(#{$single-action}) {
         display: flex;
@@ -1966,6 +1936,47 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
         gap: var(--bb-space-2);
         padding-top: var(--bb-space-2);
       }
+    }
+  }
+}
+
+// A review list row (admin and restaurant Reviews): the whole row opens the order's reviews.
+// Phones: the review fills the width and the chevron sits top right, level with the order number.
+.bb-review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bb-space-3);
+  width: 100%;
+  padding: var(--bb-space-3) var(--bb-space-4);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bb-surface-alt);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bb-plum-500);
+    outline-offset: -2px;
+  }
+
+  .chevron {
+    color: var(--bb-ink-muted);
+  }
+
+  @include bp.phone-only {
+    padding-inline: var(--bb-space-3);
+
+    bb-review-order-row {
+      grid-area: 1 / 1 / auto / -1;
+    }
+    .chevron {
+      grid-area: 1 / 2;
+      align-self: start;
     }
   }
 }

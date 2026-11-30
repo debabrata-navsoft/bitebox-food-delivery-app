@@ -39,33 +39,6 @@
   }
 }
 
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--bb-space-3);
-  width: 100%;
-  padding: var(--bb-space-3) var(--bb-space-4);
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--bb-surface-alt);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--bb-plum-500);
-    outline-offset: -2px;
-  }
-}
-
-.chevron {
-  color: var(--bb-ink-muted);
-}
-
 .reports {
   display: inline-flex;
   align-items: center;

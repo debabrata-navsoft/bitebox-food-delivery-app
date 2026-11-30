@@ -1,4 +1,8 @@
-<bb-page-header title="Menu" subtitle="Add dishes, set prices and switch availability on or off.">
+<bb-page-header
+  class="inline-actions"
+  title="Menu"
+  subtitle="Add dishes, set prices and switch availability on or off."
+>
   @if (!noRestaurant() && list.data()) {
     <np-button severity="primary" icon="plus" label="Add dish" (clicked)="openForm()" />
   }

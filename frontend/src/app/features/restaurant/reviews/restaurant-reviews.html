@@ -94,7 +94,7 @@
     <ul class="rows" [class.bb-dim]="list.loading()">
       @for (row of list.data()!.items; track row.order) {
         <li>
-          <button type="button" class="row" (click)="open(row)" [attr.aria-label]="'Open the reviews of order ' + row.orderNumber">
+          <button type="button" class="bb-review-row" (click)="open(row)" [attr.aria-label]="'Open the reviews of order ' + row.orderNumber">
             <bb-review-order-row
               [orderNumber]="row.orderNumber"
               [author]="row.authorName"

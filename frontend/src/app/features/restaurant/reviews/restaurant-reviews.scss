@@ -34,6 +34,14 @@
     outline: 2px solid var(--bb-plum-500);
     outline-offset: 2px;
   }
+
+  // Phones: the card's main action spans it, an easy tap target under the bars.
+  @include bp.phone-only {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding-block: 10px;
+  }
 }
 
 .dishes {
@@ -104,33 +112,6 @@
   li + li {
     border-top: 1px solid var(--bb-border);
   }
-}
-
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--bb-space-3);
-  width: 100%;
-  padding: var(--bb-space-3) var(--bb-space-4);
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--bb-surface-alt);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--bb-plum-500);
-    outline-offset: -2px;
-  }
-}
-
-.chevron {
-  color: var(--bb-ink-muted);
 }
 
 .needs,
