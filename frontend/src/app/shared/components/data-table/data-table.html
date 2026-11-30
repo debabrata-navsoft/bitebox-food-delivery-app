@@ -21,7 +21,7 @@
   }
 } @else {
   <div class="bb-table-scroll" [class.bb-dim]="busy()">
-    <table class="bb-table" [attr.aria-label]="label()">
+    <table class="bb-table" [class.bb-table--wide]="!phoneCards()" [attr.aria-label]="label()">
       <thead>
         <tr>
           @for (c of columns(); track c.label; let i = $index) {

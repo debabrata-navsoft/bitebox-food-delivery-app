@@ -130,6 +130,8 @@ export class DataTable<T> {
   readonly trackBy = input<(row: T) => unknown>((row) => (row as { id?: unknown }).id ?? row);
   /** The table's accessible name. */
   readonly label = input<string>();
+  /** Phones show each row as a card; off keeps the table (scrolling sideways), e.g. a log. */
+  readonly phoneCards = input(true);
   readonly emptyText = input('Nothing to show yet.');
   readonly emptyIcon = input('inbox');
   /** The page's filteredList: with a search or filter on, the empty state offers "Clear filters". */

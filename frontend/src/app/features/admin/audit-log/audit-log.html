@@ -10,7 +10,13 @@
   placeholder="Search descriptions or a record id"
 />
 
-<bb-data-table [list]="list" [columns]="columns" label="Audit log" [rowsOptions]="[50, 100]">
+<bb-data-table
+  [list]="list"
+  [columns]="columns"
+  label="Audit log"
+  [rowsOptions]="[50, 100]"
+  [phoneCards]="false"
+>
   <ng-template bbEmpty>
     <bb-empty-state
       icon="scroll-text"

@@ -36,28 +36,54 @@ td.center {
   text-align: center;
 }
 
+// Several row buttons fold into a "⋮" menu on phones (the buttons on wider screens).
+.more {
+  display: none;
+}
+
 // Phones: rows are cards with each value on the right of its label (styles.scss, `.bb-table`),
 // whatever the column's desktop alignment; the first cell is the card's title, on the left.
+// (Not a `phoneCards: false` table, which stays a table.)
 @include bp.phone-only {
-  td.center {
-    text-align: right;
-  }
-  td:not(:first-child) {
-    .cell {
-      justify-content: flex-end;
+  .bb-table:not(.bb-table--wide) {
+    td.center {
+      text-align: right;
     }
-    // A value with sub-lines (e.g. "Available" over "Location 1:24 PM"): every line on the right.
-    .text {
-      align-items: flex-end;
+    td:not(:first-child) {
+      .cell {
+        justify-content: flex-end;
+      }
+      // A value with sub-lines (e.g. "Available" over "Location 1:24 PM"): every line on the right.
+      .text {
+        align-items: flex-end;
+      }
+      // A value and its badges side by side ("Approved · KYC verified"), wrapping only when they
+      // don't fit, instead of one stacked line each.
+      .line {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px var(--bb-space-1);
+      }
     }
-    // A value and its badges side by side ("Approved · KYC verified"), wrapping only when they
-    // don't fit, instead of one stacked line each.
-    .line {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 4px var(--bb-space-1);
+    td.actions:has(> .more) {
+      > .more {
+        display: inline-block;
+      }
+      > :not(.more, np-menu) {
+        display: none;
+      }
+    }
+    // A "⋮" (np-button) is a compact square, its dots in line with the card's right edge.
+    td.actions > np-button {
+      margin: 0 -6px 0 0;
+
+      ::ng-deep .np-button {
+        width: 32px;
+        min-width: 32px;
+        padding: 0;
+      }
     }
   }
 }
@@ -162,32 +188,6 @@ td.center {
 
 .actions > * + * {
   margin-left: 6px;
-}
-
-// Several row buttons fold into a "⋮" menu on phones (the buttons on wider screens).
-.more {
-  display: none;
-}
-@include bp.phone-only {
-  td.actions:has(> .more) {
-    > .more {
-      display: inline-block;
-    }
-    > :not(.more, np-menu) {
-      display: none;
-    }
-  }
-  // A "⋮" (np-button) is a compact square there, its dots in line with the card's right edge
-  // like the values below.
-  td.actions > np-button {
-    margin: 0 -6px 0 0;
-
-    ::ng-deep .np-button {
-      width: 32px;
-      min-width: 32px;
-      padding: 0;
-    }
-  }
 }
 
 // Row buttons: no border, a soft tinted background (red for danger), barely rounded. Icon buttons

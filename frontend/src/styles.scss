@@ -1876,10 +1876,10 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
 $text-title: 'td:first-child:not(:has(.bb-avatar, .thumb, img))';
 
 @include bp.phone-only {
-  .bb-table-scroll:has(> .bb-table) {
+  .bb-table-scroll:has(> .bb-table:not(.bb-table--wide)) {
     overflow-x: visible;
   }
-  .bb-table {
+  .bb-table:not(.bb-table--wide) {
     thead {
       display: none;
     }
