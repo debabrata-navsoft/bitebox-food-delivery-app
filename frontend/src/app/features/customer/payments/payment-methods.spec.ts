@@ -47,7 +47,8 @@ describe('PaymentMethods', () => {
       simulated: false,
     });
     const card = el.querySelector('.card')!.textContent!.replace(/\s+/g, ' ');
-    expect(card).toContain('Visa');
+    // The network shows as its logo, named by the alt text.
+    expect(el.querySelector('.card .network img')?.getAttribute('alt')).toBe('Visa');
     expect(card).toContain('•••• 4242');
     expect(card).toContain('Expires 08/99');
     expect(el.textContent).toContain('Net banking'); // ways to pay

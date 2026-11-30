@@ -58,23 +58,38 @@
   display: none;
   flex: none;
   align-items: center;
-  gap: var(--bb-space-3);
+  gap: 6px;
 
   @include bp.tablet-up {
     display: flex;
   }
 }
 
+// Every brand sits on an identical white tile (white in both themes, so logos keep their
+// colours); a brand without a logo shows its name in its colour.
 .brand {
-  padding: 3px 9px;
-  border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 28px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--bb-border);
   border-radius: 6px;
   background: var(--bb-logo-tile);
   color: var(--brand);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
+
+  // The logo fits inside the tile whatever its shape.
+  img {
+    width: 100%;
+    height: 18px;
+    object-fit: contain;
+  }
 }
 
 .offer {

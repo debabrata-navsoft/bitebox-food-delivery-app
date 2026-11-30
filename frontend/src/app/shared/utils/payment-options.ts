@@ -4,10 +4,12 @@ import { PaymentMethodOption } from '../../core/models/payment.models';
 /** How a customer can pay: cash, or an online channel. */
 export type PayWith = 'cod' | PaymentChannel;
 
-/** A brand shown next to a method: its name in its colour. */
+/** A brand shown next to a method: its logo, or its name in its colour when there is no logo. */
 export interface PaymentBrand {
   name: string;
   color: string;
+  /** Logo in public/payment_logo/, shown on a white tile. */
+  logo?: string;
 }
 
 export interface PaymentOption {
@@ -19,23 +21,29 @@ export interface PaymentOption {
   brands: PaymentBrand[];
 }
 
+// Name, colour and logo file in public/payment_logo/ (no file: the name shows in its colour).
+type BrandEntry = readonly [name: string, color: string, logo?: string];
 const BRANDS = {
-  gpay: ['Google Pay', '#1a73e8'],
-  phonepe: ['PhonePe', '#5f259f'],
-  paytm: ['Paytm', '#00baf2'],
-  bhim: ['BHIM', '#f37021'],
-  visa: ['Visa', '#1a1f71'],
-  mastercard: ['Mastercard', '#eb001b'],
+  gpay: ['Google Pay', '#1a73e8', 'Google_Pay_Acceptance_Mark.svg'],
+  phonepe: ['PhonePe', '#5f259f', 'PhonePe_Logo.svg'],
+  paytm: ['Paytm', '#00baf2', 'Paytm_Logo_(standalone).svg'],
+  bhim: ['BHIM', '#f37021', 'BHIM_logo.svg'],
+  visa: ['Visa', '#1a1f71', 'Visa_Brandmark_2021.svg'],
+  mastercard: ['Mastercard', '#eb001b', '1aMastercard.jpg'],
   rupay: ['RuPay', '#097a44'],
-  amex: ['Amex', '#006fcf'],
-  sbi: ['SBI', '#22409a'],
-  hdfc: ['HDFC Bank', '#004c8f'],
-  icici: ['ICICI Bank', '#b02a30'],
-  axis: ['Axis Bank', '#97144d'],
-  amazonpay: ['Amazon Pay', '#232f3e'],
-} as const;
+  amex: ['Amex', '#006fcf', 'American_Express.png'],
+  sbi: ['SBI', '#22409a', 'SBI_YONO_Logo.svg'],
+  hdfc: ['HDFC Bank', '#004c8f', 'HDFC_Bank_Logo.svg'],
+  icici: ['ICICI Bank', '#b02a30', 'ICICI_Bank_Logo.svg'],
+  axis: ['Axis Bank', '#97144d', 'Axis_Bank_logo.svg'],
+  amazonpay: ['Amazon Pay', '#232f3e', 'Amazon_Pay_2025.svg'],
+} satisfies Record<string, BrandEntry>;
 type BrandId = keyof typeof BRANDS;
-const brand = (id: BrandId): PaymentBrand => ({ name: BRANDS[id][0], color: BRANDS[id][1] });
+
+const brand = (id: BrandId): PaymentBrand => {
+  const [name, color, file]: BrandEntry = BRANDS[id];
+  return { name, color, logo: file && `/payment_logo/${file}` };
+};
 const brands = (...ids: BrandId[]): PaymentBrand[] => ids.map(brand);
 
 /** A saved card's network ("Visa", "MasterCard", "American Express"...) as a brand, if known. */

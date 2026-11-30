@@ -24,9 +24,13 @@
           @for (c of d.cards; track c.id) {
             @let b = brand(c.network);
             <li class="card" [class.expired]="expired(c)">
-              <span class="network" [style.--brand]="b?.color">{{
-                b?.name ?? c.network ?? 'Card'
-              }}</span>
+              <span class="network" [style.--brand]="b?.color"
+                >@if (b?.logo; as logo) {
+                  <img [src]="logo" [alt]="b!.name" loading="lazy" />
+                } @else {
+                  {{ b?.name ?? c.network ?? 'Card' }}
+                }</span
+              >
               <span class="info">
                 <strong>•••• {{ c.last4 }}</strong>
                 <span class="bb-muted">
