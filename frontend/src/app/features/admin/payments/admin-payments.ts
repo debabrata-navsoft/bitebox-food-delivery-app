@@ -84,21 +84,21 @@ export class AdminPayments {
   /** Retry a failed refund; otherwise refund what's left, or look at the refunds made. */
   protected readonly actions: TableAction<AdminPayment>[] = [
     {
-      icon: 'rotate-ccw',
       label: 'Retry refund',
+      text: true,
       run: (p) => this.retryRefund(p),
       disabled: (p) => this.refunding() === p.id,
       show: (p) => this.retryable(p),
     },
     {
-      icon: 'undo-2',
       label: 'Refund',
+      text: true,
       run: (p) => this.refunds(p),
       show: (p) => !this.retryable(p) && this.canRefund && (p.refundablePaise ?? 0) > 0,
     },
     {
-      icon: 'receipt-text',
       label: 'Refunds',
+      text: true,
       run: (p) => this.refunds(p),
       show: (p) =>
         !this.retryable(p) && this.hasRefunds(p) && !(this.canRefund && (p.refundablePaise ?? 0) > 0),
