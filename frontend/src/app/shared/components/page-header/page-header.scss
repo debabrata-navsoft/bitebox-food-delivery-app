@@ -35,6 +35,10 @@ p {
     > ::ng-deep * {
       flex: 1 1 auto;
     }
+    // np-button's own button fills its share too, like the `.bb-btn` links beside it.
+    > ::ng-deep np-button .np-button {
+      width: 100%;
+    }
   }
 }
 

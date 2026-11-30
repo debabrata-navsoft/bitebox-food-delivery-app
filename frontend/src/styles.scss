@@ -730,6 +730,35 @@ np-pagination {
   }
 }
 
+// Phones: a segmented np-button-toggle (a form's "Coupon · Platform offer · Payment offer",
+// "% off · ₹ off · Free delivery") spans the width in equal segments whose labels may wrap,
+// instead of running off a narrow dialog. Selectors outrank NexPrime's emulated ones.
+@include bp.phone-only {
+  np-button-toggle {
+    display: block;
+    width: 100%; // also where a form column would size it to its content
+  }
+  np-button-toggle .toggle-group:not(.toggle-group--vertical) {
+    display: flex;
+    width: 100%;
+
+    .toggle-button {
+      flex: 1 1 0;
+      min-width: 0;
+      height: auto;
+      min-height: var(--toggle-height);
+      padding: 4px 8px;
+      white-space: normal;
+      line-height: 1.15;
+      text-align: center;
+    }
+    // The selected segment is already highlighted; its tick would squeeze a short label.
+    .toggle-check {
+      display: none;
+    }
+  }
+}
+
 // np-tabs used as a tab strip only: its panel takes text content, so screens render their own
 // content below and the built-in (empty) panel is hidden.
 np-tabs.bb-tab-strip .tab-panel {
@@ -1927,10 +1956,15 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
       }
     }
     td.actions#{$single-action}:not(:has(> .txt, > #{$text-button})),
-    td:first-child:not(:has(.bb-avatar, img)) ~ td.actions#{$single-action} {
+    td:first-child:not(:has(.bb-avatar, .thumb, img)) ~ td.actions#{$single-action} {
       grid-area: 1 / 2;
       align-self: center;
       padding: 0;
+    }
+    // Beside a text title (an order number, a coupon code over its lines) it lines up with the
+    // first line; beside a photo it stays centred on it.
+    td:first-child:not(:has(.bb-avatar, .thumb, img)) ~ td.actions#{$single-action} {
+      align-self: start;
     }
   }
 }
