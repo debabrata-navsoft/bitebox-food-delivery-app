@@ -73,11 +73,52 @@
   }
 }
 
-// The path the rider has already taken (a Leaflet SVG path, outside this view).
+// Lines sit on the map tiles, which stay light in both themes, so their colours are fixed:
+// black for the way still to go, grey for the distance covered (Leaflet SVG paths).
+$line-ahead: #111111;
+$line-covered: #7a7585;
+
+:host ::ng-deep path.bb-track-ahead {
+  stroke: $line-ahead;
+}
+
 :host ::ng-deep path.bb-track-trail {
-  stroke: var(--bb-teal-ink);
+  stroke: $line-covered;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bb-space-1) var(--bb-space-3);
+  margin: var(--bb-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--bb-ink-muted);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.swatch {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+
+  &--ahead {
+    background: $line-ahead;
+    // The black swatch would vanish on the dark-theme page; the line itself sits on light tiles.
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 35%);
+  }
+
+  &--covered {
+    background: $line-covered;
+  }
 }
 
 // The km circle (a Leaflet SVG path, outside this view): a soft brand-tinted area.

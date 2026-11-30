@@ -7,6 +7,7 @@ export class TrackingMapStub {
   readonly rider = input<unknown>();
   readonly riderStale = input(false);
   readonly riderAccuracy = input<number | null>(null);
+  readonly route = input<unknown[] | null>(null);
   readonly trail = input<unknown[]>([]);
   readonly nearby = input<unknown[]>([]);
   readonly radiusKm = input<number | null>(null);

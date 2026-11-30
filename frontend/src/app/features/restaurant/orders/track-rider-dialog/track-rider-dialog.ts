@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Signal, computed, inject } from '@angular/core';
 import { ButtonComponent, IconComponent } from 'nexprime';
 import { RestaurantOrder } from '../../../../core/models/order-management.models';
-import { distanceMeters } from '../../../../core/services/routing.service';
+import { DistancePipe } from '../../../../shared/pipes/money.pipes';
 import { deliveryTracking } from '../../../../shared/components/tracking-map/delivery-tracking';
 import { TrackingMap } from '../../../../shared/components/tracking-map/tracking-map';
 import {
@@ -26,7 +26,7 @@ const STAGE: Partial<Record<RestaurantOrder['status'], string>> = {
  */
 @Component({
   selector: 'bb-track-rider-dialog',
-  imports: [DecimalPipe, BbDialogTitle, ButtonComponent, IconComponent, TrackingMap],
+  imports: [DecimalPipe, DistancePipe, BbDialogTitle, ButtonComponent, IconComponent, TrackingMap],
   templateUrl: './track-rider-dialog.html',
   styleUrl: './track-rider-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,14 +38,12 @@ export class TrackRiderDialog {
   protected readonly t = deliveryTracking(this.order);
 
   protected readonly stage = computed(() => STAGE[this.order()?.status ?? 'assigned'] ?? null);
-  /** How far the rider is from the restaurant (straight line), while coming to collect. */
-  protected readonly away = computed(() => {
-    const rider = this.t.rider();
-    const restaurant = this.t.restaurant();
-    return this.order()?.status === 'assigned' && rider && restaurant
-      ? distanceMeters(rider, restaurant)
-      : null;
-  });
+  private readonly coming = computed(() => this.order()?.status === 'assigned');
+  /** The rider's road route to the restaurant (estimate), while coming to collect. */
+  protected readonly route = computed(() => (this.coming() ? this.t.remaining() : null));
+  /** Straight-line distance to the restaurant, for when no road route is available. */
+  protected readonly away = computed(() => (this.coming() ? this.t.straightLineToTarget() : null));
+  protected readonly minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
 }
 
 export const openTrackRider = (dialog: BbDialog, order: Signal<RestaurantOrder | null>) =>

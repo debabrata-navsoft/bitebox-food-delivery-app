@@ -82,6 +82,39 @@ describe('RiderGps', () => {
     expect(gps.lastSharedAt()).toBe(now);
   });
 
+  it('re-sends the last fix while a delivering phone reports nothing new, but not a very old one', async () => {
+    const beat = () => (gps as unknown as { beat(): void }).beat();
+    gps.update(true, true);
+    fix(12.97);
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    now += 10_000; // standing still, no new fix: too soon to repeat
+    beat();
+    await flush();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    now += 6_000; // 16 s of silence: the last fix goes out again
+    beat();
+    await flush();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenLastCalledWith({ latitude: 12.97, longitude: 77.64, accuracy: 10 });
+
+    now += 5 * 60_000; // the fix is now over 5 min old: its position is no longer known
+    beat();
+    await flush();
+    expect(send).toHaveBeenCalledTimes(2);
+
+    gps.update(true, false); // not delivering: no heartbeat
+    fix(12.97);
+    await flush();
+    now += 16_000;
+    send.mockClear();
+    beat();
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('during a delivery without a live connection, sends the position over HTTP', async () => {
     const rider = TestBed.inject(RiderService);
     const report = vi.spyOn(rider, 'reportLocation');

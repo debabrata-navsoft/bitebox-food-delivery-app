@@ -102,7 +102,7 @@
             </p>
             @if (t.riderStale()) {
               <p class="stale" role="status">
-                <np-icon name="signal-zero" class="mat-icon" matButtonIcon />
+                <np-icon name="signal-low" class="mat-icon" matButtonIcon />
                 Last location update {{ minutes(t.riderSeenSeconds() ?? 0) }} min ago. The rider may
                 have a weak signal.
               </p>

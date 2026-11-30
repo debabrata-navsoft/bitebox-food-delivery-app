@@ -17,6 +17,8 @@ const DELIVERY_MIN_GAP_MS = 4_000;
 const DELIVERY_MAX_GAP_MS = 15_000;
 const DELIVERY_MIN_MOVE_M = 15;
 const IDLE_GAP_MS = 60_000;
+/** A still phone reports no new fixes; while delivering, the last one is re-sent up to this age. */
+const HEARTBEAT_MAX_FIX_AGE_MS = 5 * 60_000;
 
 @Injectable({ providedIn: 'root' })
 export class RiderGps {
@@ -36,6 +38,7 @@ export class RiderGps {
   readonly lastSharedAt = signal<number | null>(null);
 
   private watchId: number | null = null;
+  private heartbeat: ReturnType<typeof setInterval> | null = null;
   private delivering = false;
   private lastSent: GpsFix | null = null;
   private sending = false;
@@ -72,11 +75,14 @@ export class RiderGps {
         ),
       { enableHighAccuracy: true, maximumAge: 5_000, timeout: 30_000 },
     );
+    this.heartbeat = setInterval(() => this.beat(), DELIVERY_MAX_GAP_MS);
   }
 
   stop(): void {
     if (this.watchId !== null) navigator.geolocation.clearWatch(this.watchId);
+    if (this.heartbeat !== null) clearInterval(this.heartbeat);
     this.watchId = null;
+    this.heartbeat = null;
     this.delivering = false;
     this.problem.set(null);
     this.lastSent = null;
@@ -92,6 +98,15 @@ export class RiderGps {
     }
     this.problem.set(null);
     void this.share(fix);
+  }
+
+  /** Re-send the last good fix when a delivering rider's phone has gone quiet (`share` paces it). */
+  private beat(): void {
+    const fix = this.fix();
+    const now = Date.now();
+    if (this.delivering && fix && this.position() && now - fix.at <= HEARTBEAT_MAX_FIX_AGE_MS) {
+      void this.share({ ...fix, at: now });
+    }
   }
 
   private async share(fix: GpsFix, force = false): Promise<void> {

@@ -33,11 +33,11 @@ const GLIDE_MS = 900;
 /** A rider accuracy ring bigger than this would only hide the map. */
 const MAX_ACCURACY_RING_M = 1000;
 
-/** Road route, straight-line fallback (dashed) and the rider's trail (coloured in the SCSS). */
+/** The way still to go (road route, or a dashed straight line) and the trail; colours in the SCSS. */
 const LINE: Record<'road' | 'straight' | 'trail', Leaflet.PolylineOptions> = {
-  road: { color: '#2e1a3d', weight: 5, opacity: 0.8 },
-  straight: { color: '#6b5a78', weight: 3, opacity: 0.7, dashArray: '6 8' },
-  trail: { className: 'bb-track-trail', weight: 4, opacity: 0.9, interactive: false },
+  road: { className: 'bb-track-ahead', weight: 5, opacity: 0.9 },
+  straight: { className: 'bb-track-ahead', weight: 3, opacity: 0.6, dashArray: '6 8' },
+  trail: { className: 'bb-track-trail', weight: 5, interactive: false },
 };
 
 @Component({
@@ -91,6 +91,13 @@ export class TrackingMap {
     home: isValidPoint(this.destination()) ? this.destination() : null,
   }));
   private readonly riderPoint = computed(() => (isValidPoint(this.rider()) ? this.rider() : null));
+
+  /** Key under the map, once the rider has covered some distance; `ahead` when a road route shows. */
+  protected readonly legend = computed(() =>
+    this.trail().filter(isValidPoint).length > 1
+      ? { ahead: (this.route() ?? []).filter(isValidPoint).length > 1 }
+      : null,
+  );
 
   constructor() {
     afterNextRender(() => void this.init());

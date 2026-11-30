@@ -6,10 +6,11 @@
       <span>
         <strong>{{ o.riderName || 'The rider' }}</strong>
         {{ stage() || 'has this order' }}
-        @if (away(); as m) {
-          · about
-          {{ m < 1000 ? (m | number: '1.0-0') + ' m' : (m / 1000 | number: '1.1-1') + ' km' }}
-          away
+        @if (route(); as r) {
+          · about {{ r.distanceMeters | distance }} by road, arriving in about
+          <strong>{{ minutes(r.durationSeconds) }} min</strong>
+        } @else if (away(); as m) {
+          · about {{ m | distance }} away
         }
       </span>
     </p>
@@ -28,6 +29,7 @@
       [rider]="t.rider()"
       [riderStale]="t.riderStale()"
       [riderAccuracy]="t.riderAccuracy()"
+      [route]="route()?.path ?? null"
       [trail]="t.trail()"
       [label]="'Where the rider of order ' + o.orderNumber + ' is'"
     />
@@ -42,6 +44,9 @@
         }
       } @else if (!t.rider()) {
         Waiting for the rider's position…
+      }
+      @if (route()) {
+        Road time is an estimate without live traffic.
       }
       The customer's exact address is not shown.
     </p>

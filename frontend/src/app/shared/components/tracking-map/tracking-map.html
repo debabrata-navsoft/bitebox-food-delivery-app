@@ -2,6 +2,14 @@
   <div #map class="map" role="region" [attr.aria-label]="label()"></div>
   <ng-content select="[mapActions]" ngProjectAs="[mapActions]" />
 </bb-map-frame>
+@if (legend(); as l) {
+  <ul class="legend" aria-label="Map key">
+    <li><span class="swatch swatch--covered"></span>Covered</li>
+    @if (l.ahead) {
+      <li><span class="swatch swatch--ahead"></span>Still to go</li>
+    }
+  </ul>
+}
 @if (loadError(); as message) {
   <p class="map-error" role="status">{{ message }}</p>
 }
