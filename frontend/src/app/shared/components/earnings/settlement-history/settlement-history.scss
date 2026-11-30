@@ -51,6 +51,24 @@
   justify-self: start;
 }
 
+// Phones: two rows. The order and its date on the left; the amount with its status under it on
+// the right (a payout's download button gets a row of its own).
+@include bp.phone-only {
+  .rows li {
+    .main {
+      grid-row: span 2;
+    }
+    .amount,
+    .bb-badge,
+    np-button {
+      justify-self: end;
+    }
+    np-button {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .error {
   color: var(--bb-danger);
 }

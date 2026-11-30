@@ -21,6 +21,16 @@
   bb-order-status-chip {
     justify-self: start;
   }
+
+  // Phones: the status sits under the earnings on the right, beside the order's two lines.
+  @include bp.phone-only {
+    .main {
+      grid-row: span 2;
+    }
+    bb-order-status-chip {
+      justify-self: end;
+    }
+  }
 }
 
 .main {

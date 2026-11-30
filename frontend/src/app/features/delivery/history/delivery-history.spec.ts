@@ -17,7 +17,10 @@ describe('DeliveryHistory', () => {
   afterEach(verifyHttp);
 
   it("sends the panel's filters as comma lists and the dates as days", async () => {
-    const { fixture, list, applyFilters, text } = await listPage(DeliveryHistory, '/delivery/orders/history');
+    const { fixture, list, applyFilters, text } = await listPage(
+      DeliveryHistory,
+      '/delivery/orders/history',
+    );
     const first = list();
     expect(first.request.params.keys().sort()).toEqual(['limit', 'page']); // no filters preselected
     first.flush(page([delivery]));

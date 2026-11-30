@@ -73,11 +73,13 @@
           <div class="main">
             <strong>{{ r.orderNumber }}</strong>
             <span class="bb-muted">
-              {{
-                rider()
-                  ? r.restaurantName + ' → ' + r.area + ' · ' + distance(r.distanceMeters)
-                  : 'Order total ' + (r.totalPaise | inr)
-              }}
+              @if (rider()) {
+                {{ r.restaurantName }}
+                <np-icon name="arrow-right" class="mat-icon bb-inline-icon" aria-label="to" />
+                {{ r.area }} · {{ distance(r.distanceMeters) }}
+              } @else {
+                Order total {{ r.totalPaise | inr }}
+              }
               · {{ r.deliveredAt | date: 'd MMM, h:mm a' }}
             </span>
           </div>

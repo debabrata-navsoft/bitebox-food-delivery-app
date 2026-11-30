@@ -417,6 +417,12 @@ np-icon[matChipAvatar] {
 }
 
 // Round icon-only buttons (more options, close, …). The header bell and cart keep 24px.
+// An icon inside a line of text (e.g. "Restaurant → area"): the text's size, on its baseline.
+.bb-inline-icon {
+  --bb-icon-size: 1em;
+  vertical-align: -0.15em;
+}
+
 .mat-mdc-icon-button:not(.bb-icon-circle) > np-icon {
   --bb-icon-size: 20px;
 }
@@ -705,6 +711,23 @@ np-pagination {
   --pg-active-bg: var(--bb-brand);
   --pg-active-fg: var(--bb-on-brand);
   --pg-glow: transparent;
+}
+
+// Phones: the compact pagination on one line (its 28px gaps and the "Items per page:" words
+// pushed the arrows onto a second row). The rows dropdown keeps its "Items per page" label for
+// screen readers. Selectors outrank NexPrime's emulated ones.
+@include bp.phone-only {
+  np-pagination .pagination.pagination--compact {
+    flex-wrap: nowrap;
+    gap: var(--bb-space-3);
+  }
+  np-pagination .pagination--compact .pagination__per-page {
+    font-size: 0;
+
+    np-select {
+      font-size: 14px;
+    }
+  }
 }
 
 // np-tabs used as a tab strip only: its panel takes text content, so screens render their own
