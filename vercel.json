@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:match*",
-      "destination": "https://bitebox-backend-opal.vercel.app/api/:match*"
+      "destination": "https://bitebox-python-backend.vercel.app/api/:match*"
     },
     {
       "source": "/(.*)",

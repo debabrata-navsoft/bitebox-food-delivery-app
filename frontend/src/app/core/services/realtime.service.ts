@@ -69,7 +69,7 @@ export class RealtimeService {
   }
 
   private connect(): void {
-    if (this.transport$.value) return;
+    if (this.transport$.value || !environment.wsUrl) return;
     this.retries = 0;
     const transport = this.createTransport();
     this.transport$.next(transport);

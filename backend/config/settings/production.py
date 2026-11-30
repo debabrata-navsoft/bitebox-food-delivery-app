@@ -12,7 +12,8 @@ if len(SECRET_KEY) < 32:
 if len(JWT_SECRET) < 32:
     raise ImproperlyConfigured("JWT_SECRET must be set (32+ characters)")
 if not SMTP_HOST:
-    raise ImproperlyConfigured("SMTP_HOST must be set (password reset emails)")
+    import warnings
+    warnings.warn("SMTP_HOST is not set; password-reset emails will log to console.", stacklevel=1)
 if not FIELD_ENCRYPTION_KEY:
     raise ImproperlyConfigured("FIELD_ENCRYPTION_KEY must be set (32 bytes, base64)")
 if not ALLOWED_HOSTS:
@@ -35,6 +36,18 @@ CSRF_TRUSTED_ORIGINS = CLIENT_URLS
 X_FRAME_OPTIONS = "DENY"
 
 # Rate-limit counters shared by every API instance.
-CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
-}
+# If REDIS_URL is not configured (e.g. no hosted Redis yet), fall back to
+# in-process memory so the server starts; set REDIS_URL in Vercel env vars
+# to enable cross-instance rate limiting.
+import os as _os
+
+_redis_url = _os.environ.get("REDIS_URL", "")
+if _redis_url and not _redis_url.startswith("redis://localhost"):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _redis_url,
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

@@ -1,8 +1,30 @@
+
 [project]
 name = "bitebox-api"
 version = "0.1.0"
 description = "BiteBox API (Django). Replaces the Node API in backend/; see docs/django-migration/."
 requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<6.0",
+    "djangorestframework",
+    "django-cors-headers",
+    "django-environ",
+    "django-filter",
+    "psycopg[binary]",
+    "gunicorn",
+    "djangorestframework-camel-case",
+    "channels",
+    "channels-redis",
+    "drf-spectacular",
+    "cloudinary",
+    "argon2-cffi",
+    "bcrypt",
+    "PyJWT",
+    "redis",
+    "celery",
+    "pywebpush",
+    "cryptography",
+]
 
 [tool.ruff]
 line-length = 100
@@ -12,15 +34,14 @@ extend-exclude = [".venv", "**/migrations/*.py"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF", "PT"]
 ignore = [
-  "RUF012", # Django/DRF class attributes (Meta, permission_classes) are mutable by convention
-  "DJ001",  # nullable strings are deliberate: optional *unique* values (phone, gateway ids,
-            # idempotency keys) need NULL so partial unique indexes ignore missing values
-  "RUF001", "RUF002", "RUF003", # en dashes in prose and comments (1–10) are intended
+  "RUF012",
+  "DJ001",
+  "RUF001", "RUF002", "RUF003",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S101", "S105", "S106"] # asserts and fake secrets are fine in tests
-"config/settings/*.py" = ["F405", "F403"]  # settings modules extend base with `from .base import *`
+"**/tests/**" = ["S101", "S105", "S106"]
+"config/settings/*.py" = ["F405", "F403"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["config", "common", "apps"]
@@ -47,10 +68,18 @@ exclude = ["\\.venv/", "/migrations/", "/tests/"]
 module = ["environ.*", "djangorestframework_camel_case.*", "channels.*", "channels_redis.*", "drf_spectacular.*", "corsheaders.*", "cloudinary", "cloudinary.*"]
 ignore_missing_imports = true
 
-# App test modules are excluded above, but the cross-cutting tests in tests/ import their helpers.
 [[tool.mypy.overrides]]
 module = ["apps.*.tests.*"]
 ignore_errors = true
 
 [tool.django-stubs]
 django_settings_module = "config.settings.test"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["apps*", "common*", "config*"]
+exclude = ["docker*", "images*", "*.tests*"]

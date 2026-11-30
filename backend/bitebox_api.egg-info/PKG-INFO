@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: bitebox-api
+Version: 0.1.0
+Summary: BiteBox API (Django). Replaces the Node API in backend/; see docs/django-migration/.
+Requires-Python: >=3.12
+Requires-Dist: Django<6.0,>=5.2
+Requires-Dist: djangorestframework
+Requires-Dist: django-cors-headers
+Requires-Dist: django-environ
+Requires-Dist: psycopg[binary]
+Requires-Dist: gunicorn
+Requires-Dist: djangorestframework-camel-case
+Requires-Dist: channels
+Requires-Dist: channels-redis
+Requires-Dist: drf-spectacular
+Requires-Dist: cloudinary

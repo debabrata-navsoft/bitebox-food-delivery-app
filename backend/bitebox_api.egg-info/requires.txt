@@ -1,0 +1,11 @@
+Django<6.0,>=5.2
+djangorestframework
+django-cors-headers
+django-environ
+psycopg[binary]
+gunicorn
+djangorestframework-camel-case
+channels
+channels-redis
+drf-spectacular
+cloudinary

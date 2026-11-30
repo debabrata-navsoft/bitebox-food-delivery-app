@@ -62,7 +62,9 @@ CODE_SENT = envelope(
 
 
 def _meta(request: Request) -> services.RequestMeta:
-    ip = request.META.get("REMOTE_ADDR") or None
+    # X-Forwarded-For may be "client, proxy1, proxy2" — take the first (real client) IP.
+    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    ip = (xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR") or "") or None
     return services.RequestMeta(ip=ip, user_agent=request.META.get("HTTP_USER_AGENT", ""))
 
 
