@@ -28,7 +28,7 @@
       </div>
     </div>
 
-    <ol class="journey" [attr.aria-label]="'Progress of order ' + o.orderNumber">
+    <ol #journeyList class="journey" [attr.aria-label]="'Progress of order ' + o.orderNumber">
       @for (s of journey(); track s.label) {
         <li class="step {{ s.state }}">
           <span class="node"><np-icon [name]="s.icon" class="mat-icon" /></span>

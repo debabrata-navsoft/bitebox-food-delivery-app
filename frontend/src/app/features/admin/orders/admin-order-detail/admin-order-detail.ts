@@ -1,7 +1,17 @@
 import { ButtonComponent, IconComponent } from 'nexprime';
 import { DetailNav } from '../../../../shared/components/detail-nav/detail-nav';
 import { pickRider } from '../assign-rider-dialog/assign-rider-dialog';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { EMPTY, Observable, catchError, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -164,7 +174,22 @@ export class AdminOrderDetail {
     ];
   });
 
+  private readonly journeyList = viewChild<ElementRef<HTMLElement>>('journeyList');
+
   constructor() {
+    // On a narrow screen the tracker scrolls sideways: centre the step reached (the last one
+    // that isn't still to come).
+    afterRenderEffect(() => {
+      this.journey();
+      const list = this.journeyList()?.nativeElement;
+      const reached = Array.from(
+        list?.querySelectorAll<HTMLElement>(':scope > :not(.todo)') ?? [],
+      ).at(-1);
+      if (list && reached) {
+        list.scrollLeft = reached.offsetLeft - (list.clientWidth - reached.offsetWidth) / 2;
+      }
+    });
+
     // Live: the first request is the page load; then any event for this order (status change,
     // rider assigned...) or the slow poll on a visible tab refetches it, so the tracker,
     // badges, activity and actions follow along. Built here (it injects the realtime service),

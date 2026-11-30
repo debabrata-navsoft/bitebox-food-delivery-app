@@ -92,11 +92,14 @@ p {
   }
 }
 
-// The journey: nodes joined by a line, filled up to the current step.
+// The journey: nodes joined by a line, filled up to the current step. Each step keeps room for
+// its label and time; on a narrow screen the list scrolls sideways (to the step reached).
 .journey {
+  position: relative; // the steps' offsetLeft is measured from here
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(84px, 1fr);
   grid-auto-flow: column;
+  scrollbar-width: none;
   margin: 0;
   padding: var(--bb-space-2) 0 0;
   list-style: none;
@@ -108,7 +111,6 @@ p {
   display: grid;
   justify-items: center;
   gap: 4px;
-  min-width: 84px;
   text-align: center;
 
   // The line to the previous step.
