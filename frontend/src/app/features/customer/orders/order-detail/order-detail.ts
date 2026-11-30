@@ -182,7 +182,9 @@ export class OrderDetail {
     liveRefresh(
       () => (this.inProgress() ? this.orders.get(this.id()).pipe(catchError(() => EMPTY)) : EMPTY),
       {
-        pollMs: 60_000,
+        // A live event refreshes at once; without one (a host without WebSockets, a dropped
+        // connection) the order in progress is re-read this often.
+        pollMs: 15_000,
         debounceMs: 0,
         when: (e) =>
           e.id === this.id() && (e.status !== this.order()?.status || this.awaitingPayment()),
