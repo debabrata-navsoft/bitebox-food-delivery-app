@@ -59,9 +59,11 @@ export class CartService {
     const addressId = this.selectedAddressId();
     return this.load().pipe(
       // A remembered address that isn't on this account (deleted, another account in this
-      // browser, reseeded data) gets a 404: forget it and quote the default address instead.
+      // browser, reseeded data) gets a 404, and an id in an old format (a MongoDB id saved by
+      // the Node API) gets a 422: forget it and quote the default address instead.
       catchError((err: unknown) => {
-        if (!addressId || (err as HttpErrorResponse).status !== 404) return throwError(() => err);
+        const status = (err as HttpErrorResponse).status;
+        if (!addressId || (status !== 404 && status !== 422)) return throwError(() => err);
         this.selectedAddressId.set(null);
         this.deliveryLocation.forgetAddress(addressId);
         return this.load();
