@@ -73,10 +73,25 @@
   gap: 4px;
 
   img {
+    display: block;
     width: 44px;
     height: 44px;
     object-fit: cover;
     border-radius: 6px;
+  }
+
+  // A thumbnail that opens the photo viewer.
+  .photo {
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    cursor: zoom-in;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: scale(1.05);
+    }
   }
 }
 

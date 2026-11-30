@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormRoot, TreeValidationResult, form, maxLength, validate } from '@angular/forms/signals';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { IconComponent } from 'nexprime';
 import { Observable, filter, firstValueFrom } from 'rxjs';
@@ -95,6 +100,8 @@ export class RateOrderDialog {
 
   protected readonly model = signal({ ratings: [] as number[], comment: '' });
   protected readonly photos = signal<string[]>([]);
+  /** Saving before the photos finish uploading would leave them out of the review. */
+  protected readonly photosUploading = signal(false);
   protected readonly form = form(
     this.model,
     (path) => {
@@ -180,7 +187,10 @@ export class RateOrderDialog {
     // New ratings in one all-or-nothing request (restaurant, all dishes, rider).
     const batch: OrderRatingInput = {};
     const dishCreates: { foodItemId: string; rating: number }[] = [];
-    const updates: { review: MyReview; input: { rating?: number; comment?: string; images?: string[] } }[] = [];
+    const updates: {
+      review: MyReview;
+      input: { rating?: number; comment?: string; images?: string[] };
+    }[] = [];
     rows.forEach((row, i) => {
       const rating = ratings[i];
       if (row.locked) return;
@@ -204,7 +214,9 @@ export class RateOrderDialog {
       if (photos.length) batch.images = photos;
     }
     if (!Object.keys(batch).length && !dishCreates.length && !updates.length) {
-      this.error.set(this.editing() ? 'Nothing has changed.' : 'Choose stars for at least one of them.');
+      this.error.set(
+        this.editing() ? 'Nothing has changed.' : 'Choose stars for at least one of them.',
+      );
       return undefined;
     }
 
@@ -223,7 +235,9 @@ export class RateOrderDialog {
       ]);
       // The batch answers with the new state; anything else needs a fresh read.
       const onlyBatch = !dishCreates.length && !updates.length;
-      this.ref.close(onlyBatch && state ? state : await firstValueFrom(this.reviews.forOrder(orderId)));
+      this.ref.close(
+        onlyBatch && state ? state : await firstValueFrom(this.reviews.forOrder(orderId)),
+      );
       return undefined;
     } catch (err) {
       this.changed = true; // earlier steps of this save may have gone through
@@ -266,7 +280,10 @@ export class RateOrderDialog {
 }
 
 /** Emits the updated review state when something was saved or deleted. */
-export function openRateOrder(dialog: MatDialog, data: RateOrderData): Observable<OrderReviewState> {
+export function openRateOrder(
+  dialog: MatDialog,
+  data: RateOrderData,
+): Observable<OrderReviewState> {
   return dialog
     .open<RateOrderDialog, RateOrderData, OrderReviewState>(RateOrderDialog, {
       data,

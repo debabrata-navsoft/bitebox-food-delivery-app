@@ -14,7 +14,13 @@ describe('ReviewOrderRow', () => {
 
   it('shows one chip per rated thing, the comment and the photos of the order', async () => {
     const el = await render([
-      { id: '1', target: 'restaurant', rating: 4, comment: 'All over is good.', images: ['a.png', 'b.png'] },
+      {
+        id: '1',
+        target: 'restaurant',
+        rating: 4,
+        comment: 'All over is good.',
+        images: ['a.png', 'b.png'],
+      },
       { id: '2', target: 'food', rating: 5, comment: '', foodName: 'Paneer Tikka Biryani' },
       { id: '3', target: 'rider', rating: 5, comment: '', status: 'hidden' },
     ]);

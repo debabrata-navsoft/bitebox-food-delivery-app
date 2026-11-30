@@ -8,7 +8,15 @@ import { RateOrderDialog } from './rate-order-dialog';
 
 const future = () => new Date(Date.now() + 86_400_000).toISOString();
 const mine = (id: string, rating: number, extra: Partial<MyReview> = {}) =>
-  ({ id, rating, comment: '', images: [], status: 'published', editableUntil: future(), ...extra }) as MyReview;
+  ({
+    id,
+    rating,
+    comment: '',
+    images: [],
+    status: 'published',
+    editableUntil: future(),
+    ...extra,
+  }) as MyReview;
 
 const fresh: OrderReviewState = {
   orderId: 'o1',
@@ -24,14 +32,23 @@ const fresh: OrderReviewState = {
 };
 
 describe('RateOrderDialog', () => {
-  const service = { rateOrder: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), forOrder: vi.fn() };
+  const service = {
+    rateOrder: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    forOrder: vi.fn(),
+  };
   const ref = { close: vi.fn() };
 
   async function create(state: OrderReviewState) {
     await TestBed.configureTestingModule({
       imports: [RateOrderDialog],
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: { state, orderNumber: 'BB-1', riderName: 'Ravi Rider' } },
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: { state, orderNumber: 'BB-1', riderName: 'Ravi Rider' },
+        },
         { provide: MatDialogRef, useValue: ref },
         { provide: ReviewService, useValue: service },
         { provide: UploadService, useValue: { uploadImage: vi.fn() } },
@@ -46,10 +63,13 @@ describe('RateOrderDialog', () => {
     photos: { set: (v: string[]) => void };
   };
   const submit = async (fixture: Awaited<ReturnType<typeof create>>) => {
-    (fixture.nativeElement as HTMLElement).querySelector('form')!.dispatchEvent(new Event('submit'));
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit'));
     await fixture.whenStable();
   };
-  const titles = (el: HTMLElement) => Array.from(el.querySelectorAll('.row-title')).map((t) => t.textContent?.trim());
+  const titles = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('.row-title')).map((t) => t.textContent?.trim());
 
   beforeEach(() => {
     Object.values(service).forEach((f) => f.mockReset());
@@ -85,7 +105,10 @@ describe('RateOrderDialog', () => {
   it('edits everything in the same dialog: rows per dish, changed ratings and words', async () => {
     const rated: OrderReviewState = {
       ...fresh,
-      restaurant: { ...fresh.restaurant, review: mine('r1', 4, { comment: 'Good', images: ['a.png'] }) },
+      restaurant: {
+        ...fresh.restaurant,
+        review: mine('r1', 4, { comment: 'Good', images: ['a.png'] }),
+      },
       items: [
         { foodItem: 'f1', name: 'Garlic Naan', review: mine('r2', 4) },
         { foodItem: 'f2', name: 'Dal Makhani', review: null },
@@ -100,11 +123,19 @@ describe('RateOrderDialog', () => {
     expect(el.querySelectorAll('[aria-label^="Delete your rating of"]').length).toBe(3);
     expect(el.querySelector('button[type="submit"]')?.textContent).toContain('Save changes');
 
-    (fixture.componentInstance as unknown as Internals).model.set({ ratings: [5, 4, 3, 5], comment: 'Great' });
+    (fixture.componentInstance as unknown as Internals).model.set({
+      ratings: [5, 4, 3, 5],
+      comment: 'Great',
+    });
     await submit(fixture);
     expect(service.update).toHaveBeenCalledWith('r1', { rating: 5, comment: 'Great' });
     expect(service.update).toHaveBeenCalledTimes(1); // unchanged ratings are not sent
-    expect(service.create).toHaveBeenCalledWith({ orderId: 'o1', target: 'food', foodItemId: 'f2', rating: 3 });
+    expect(service.create).toHaveBeenCalledWith({
+      orderId: 'o1',
+      target: 'food',
+      foodItemId: 'f2',
+      rating: 3,
+    });
     expect(ref.close).toHaveBeenCalled();
   });
 
@@ -113,11 +144,16 @@ describe('RateOrderDialog', () => {
       ...fresh,
       restaurant: {
         ...fresh.restaurant,
-        review: mine('r1', 1, { status: 'hidden', moderation: { action: 'hide', reason: 'Phone number' } }),
+        review: mine('r1', 1, {
+          status: 'hidden',
+          moderation: { action: 'hide', reason: 'Phone number' },
+        }),
       },
     });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.lock-note')?.textContent).toContain('Hidden by moderators: Phone number');
+    expect(el.querySelector('.lock-note')?.textContent).toContain(
+      'Hidden by moderators: Phone number',
+    );
     expect(el.querySelector('fieldset.locked np-rating')).toBeNull();
   });
 });

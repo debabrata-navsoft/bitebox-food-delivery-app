@@ -34,6 +34,8 @@ export class PhotoUpload implements OnInit {
   private readonly uploads = inject(UploadService);
 
   readonly urls = model<string[]>([]);
+  /** True while photos are still uploading: their URLs are not in `urls` yet, so don't save. */
+  readonly uploading = model(false);
   readonly max = input<number>(REVIEW_LIMITS.photos);
   readonly label = input('Add photos (optional)');
 
@@ -45,6 +47,7 @@ export class PhotoUpload implements OnInit {
   /** Photos the customer can still add (saved ones plus new uploads count). */
   protected readonly left = computed(() => Math.max(0, this.max() - this.urls().length));
   private readonly byFile = new Map<File, string>();
+  private batches = 0;
 
   /**
    * Upload handler for np-file-upload: the photos upload in parallel and are added in the order
@@ -52,13 +55,15 @@ export class PhotoUpload implements OnInit {
    */
   protected readonly upload = async (files: File[], progress: (pct: number) => void) => {
     let done = 0;
+    this.batches++;
+    this.uploading.set(true);
     const results = await Promise.allSettled(
       files.map(async (file) => {
         const url = await firstValueFrom(this.uploads.uploadImage(file, 'review-images'));
         progress(Math.round((++done / files.length) * 100));
         return url;
       }),
-    );
+    ).finally(() => this.uploading.set(--this.batches > 0));
     results.forEach((r, i) => {
       if (r.status !== 'fulfilled') return;
       this.byFile.set(files[i], r.value);

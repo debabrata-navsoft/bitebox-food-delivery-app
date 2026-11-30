@@ -24,7 +24,9 @@
         </p>
       </div>
       @if (canRate()) {
-        <button mat-flat-button type="button" class="bb-btn-accent" (click)="open()">Rate your experience</button>
+        <button mat-flat-button type="button" class="bb-btn-accent" (click)="open()">
+          Rate your experience
+        </button>
       }
     </section>
   } @else {
@@ -38,13 +40,18 @@
           author="You"
           [date]="rated()[0].createdAt"
           [reviews]="rated()"
+          viewPhotos
         >
           @if (moderated().length) {
             <span badges class="moderated">{{ moderated().length }} hidden by moderators</span>
           }
         </bb-review-order-row>
         <button mat-stroked-button type="button" class="open" (click)="open()">
-          <np-icon [name]="canRate() || canEdit() ? 'pencil' : 'eye'" class="mat-icon" matButtonIcon />
+          <np-icon
+            [name]="canRate() || canEdit() ? 'pencil' : 'eye'"
+            class="mat-icon"
+            matButtonIcon
+          />
           {{ canRate() ? 'Rate the rest' : canEdit() ? 'View & edit' : 'View' }}
         </button>
       </div>

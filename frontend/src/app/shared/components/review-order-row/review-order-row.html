@@ -25,12 +25,25 @@
 }
 @if (photos().length) {
   <span class="thumbs">
-    @for (src of photos().slice(0, 4); track src) {
-      <img [src]="src" alt="" loading="lazy" />
+    @for (src of photos().slice(0, 4); track src; let i = $index) {
+      @if (viewPhotos()) {
+        <button
+          type="button"
+          class="photo"
+          (click)="view(i)"
+          [attr.aria-label]="'View photo ' + (i + 1) + ' of ' + photos().length + ' larger'"
+        >
+          <img [src]="src" alt="" loading="lazy" />
+        </button>
+      } @else {
+        <img [src]="src" alt="" loading="lazy" />
+      }
     }
     @if (photos().length > 4) {
       <span class="more">+{{ photos().length - 4 }}</span>
     }
-    <span class="bb-sr-only">{{ photos().length }} {{ photos().length === 1 ? 'photo' : 'photos' }}</span>
+    <span class="bb-sr-only"
+      >{{ photos().length }} {{ photos().length === 1 ? 'photo' : 'photos' }}</span
+    >
   </span>
 }

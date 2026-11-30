@@ -50,11 +50,9 @@ export class OrderReviews {
   protected readonly rated = computed<MyReview[]>(() => {
     const s = this.state();
     if (!s) return [];
-    return [
-      s.restaurant.review,
-      ...s.items.map((i) => i.review),
-      s.rider?.review ?? null,
-    ].filter((r): r is MyReview => !!r);
+    return [s.restaurant.review, ...s.items.map((i) => i.review), s.rider?.review ?? null].filter(
+      (r): r is MyReview => !!r,
+    );
   });
   protected readonly unrated = computed(() => {
     const s = this.state();
@@ -67,7 +65,9 @@ export class OrderReviews {
   });
   protected readonly canRate = computed(() => !!this.state()?.canReview && this.unrated() > 0);
   protected readonly canEdit = computed(() => this.rated().some(isEditable));
-  protected readonly moderated = computed(() => this.rated().filter((r) => r.status !== 'published'));
+  protected readonly moderated = computed(() =>
+    this.rated().filter((r) => r.status !== 'published'),
+  );
   /** The restaurant's public replies to these reviews, labelled with what was reviewed. */
   protected readonly replies = computed(() =>
     this.rated()

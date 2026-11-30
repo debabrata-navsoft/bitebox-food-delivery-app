@@ -34,7 +34,10 @@ describe('OrderReviews', () => {
   async function render(state: OrderReviewState) {
     await TestBed.configureTestingModule({
       imports: [OrderReviews],
-      providers: [provideRouter([]), { provide: ReviewService, useValue: { forOrder: () => of(state) } }],
+      providers: [
+        provideRouter([]),
+        { provide: ReviewService, useValue: { forOrder: () => of(state) } },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(OrderReviews);
     fixture.componentRef.setInput('orderId', 'o1');
@@ -42,7 +45,9 @@ describe('OrderReviews', () => {
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
-  const buttons = (el: HTMLElement) => Array.from(el.querySelectorAll('button')).map((b) => b.textContent?.trim());
+  // Actions only: photo thumbnails are buttons too (they open the viewer).
+  const buttons = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('button:not(.photo)')).map((b) => b.textContent?.trim());
 
   it('asks "How was your order?" before anything is rated', async () => {
     const el = await render(base);
@@ -53,14 +58,26 @@ describe('OrderReviews', () => {
   it('shows all ratings as one summary with a single button', async () => {
     const el = await render({
       ...base,
-      restaurant: { ...base.restaurant, review: mine('r1', 4, { comment: 'All over is good.', images: ['a.png'] }) },
-      items: [{ foodItem: 'f1', name: 'Garlic Naan', review: mine('r2', 4, { target: 'food', foodName: 'Garlic Naan' }) }],
+      restaurant: {
+        ...base.restaurant,
+        review: mine('r1', 4, { comment: 'All over is good.', images: ['a.png'] }),
+      },
+      items: [
+        {
+          foodItem: 'f1',
+          name: 'Garlic Naan',
+          review: mine('r2', 4, { target: 'food', foodName: 'Garlic Naan' }),
+        },
+      ],
       rider: { review: mine('r3', 5, { target: 'rider' }) },
     });
     expect(el.querySelector('#rated-title')?.textContent).toContain('Your ratings');
     expect(el.querySelectorAll('bb-review-order-row .chip').length).toBe(3);
     expect(el.textContent).toContain('All over is good.');
     expect(buttons(el)).toEqual(['View & edit']); // one button, no per-row edit/delete
+    expect(el.querySelector('button.photo')?.getAttribute('aria-label')).toBe(
+      'View photo 1 of 1 larger',
+    );
   });
 
   it('offers to rate the rest, and only views when nothing can change', async () => {
@@ -77,11 +94,21 @@ describe('OrderReviews', () => {
   });
 
   it("shows the restaurant's replies under the ratings", async () => {
-    const reply = { text: 'Thanks, see you again!', respondedAt: '2026-11-05T10:00:00Z', updatedAt: '2026-11-05T10:00:00Z' };
+    const reply = {
+      text: 'Thanks, see you again!',
+      respondedAt: '2026-11-05T10:00:00Z',
+      updatedAt: '2026-11-05T10:00:00Z',
+    };
     const el = await render({
       ...base,
       restaurant: { ...base.restaurant, review: mine('r1', 5, { response: reply }) },
-      items: [{ foodItem: 'f1', name: 'Garlic Naan', review: mine('r2', 3, { target: 'food', foodName: 'Garlic Naan' }) }],
+      items: [
+        {
+          foodItem: 'f1',
+          name: 'Garlic Naan',
+          review: mine('r2', 3, { target: 'food', foodName: 'Garlic Naan' }),
+        },
+      ],
     });
     const replies = el.querySelectorAll('bb-review-reply');
     expect(replies.length).toBe(1);

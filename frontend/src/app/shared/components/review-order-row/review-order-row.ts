@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { DatePipe } from '@angular/common';
 import { ReviewTarget, subjectLabel } from '../../../core/models/review.models';
 import { Stars } from '../stars/stars';
+import { openPhotoViewer } from '../photo-viewer/photo-viewer';
 
 export interface RowReview {
   id: string;
@@ -15,7 +24,8 @@ export interface RowReview {
 
 /**
  * One order in a review list: who and when, a chip per rated thing (restaurant, each dish, delivery),
- * the main comment and photo thumbnails. The host page wraps it in a button that opens the order.
+ * the main comment and photo thumbnails. List pages wrap it in a button that opens the order; where
+ * it stands alone, `viewPhotos` makes each thumbnail open the full-screen photo viewer.
  */
 @Component({
   selector: 'bb-review-order-row',
@@ -30,6 +40,9 @@ export class ReviewOrderRow {
   readonly date = input<string | null | undefined>(null);
   readonly subtitle = input<string | null>(null);
   readonly reviews = input.required<RowReview[]>();
+  /** Thumbnails open the photo viewer (only outside a clickable row: no button in a button). */
+  readonly viewPhotos = input(false, { transform: booleanAttribute });
+  private readonly dialog = inject(MatDialog);
 
   protected readonly chips = computed(() =>
     this.reviews().map((r) => ({
@@ -47,4 +60,8 @@ export class ReviewOrderRow {
       '',
   );
   protected readonly photos = computed(() => this.reviews().flatMap((r) => r.images ?? []));
+
+  protected view(index: number): void {
+    openPhotoViewer(this.dialog, { images: this.photos(), index, caption: this.author() });
+  }
 }

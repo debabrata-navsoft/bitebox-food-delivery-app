@@ -31,7 +31,13 @@
           <span class="side">
             <span class="score" aria-hidden="true">{{ model().ratings[i] || '–' }}/5</span>
             @if (row.review) {
-              <button mat-icon-button type="button" class="delete" (click)="remove(row)" [attr.aria-label]="'Delete your rating of ' + row.title">
+              <button
+                mat-icon-button
+                type="button"
+                class="delete"
+                (click)="remove(row)"
+                [attr.aria-label]="'Delete your rating of ' + row.title"
+              >
                 <np-icon name="trash-2" class="mat-icon" matButtonIcon />
               </button>
             }
@@ -56,13 +62,14 @@
           />
           <bb-field-error [field]="form.comment" />
         </div>
-        <bb-photo-upload [(urls)]="photos" />
+        <bb-photo-upload [(urls)]="photos" [(uploading)]="photosUploading" />
       }
     </div>
     <p class="fine">
       Shown with your full name.
       @if (state().canReview) {
-        You can rate this order until {{ state().closesAt | date: 'd MMM y' }}; ratings can be changed for {{ limits.editDays }} days.
+        You can rate this order until {{ state().closesAt | date: 'd MMM y' }}; ratings can be
+        changed for {{ limits.editDays }} days.
       }
     </p>
   </mat-dialog-content>
@@ -70,8 +77,21 @@
   <mat-dialog-actions class="actions">
     <button mat-button type="button" (click)="close()">{{ editing() ? 'Close' : 'Later' }}</button>
     @if (canSave()) {
-      <button mat-flat-button type="submit" class="submit" [disabled]="form().submitting()">
-        {{ form().submitting() ? 'Saving…' : editing() ? 'Save changes' : 'Submit rating' }}
+      <button
+        mat-flat-button
+        type="submit"
+        class="submit"
+        [disabled]="form().submitting() || photosUploading()"
+      >
+        {{
+          photosUploading()
+            ? 'Uploading photos…'
+            : form().submitting()
+              ? 'Saving…'
+              : editing()
+                ? 'Save changes'
+                : 'Submit rating'
+        }}
       </button>
     }
   </mat-dialog-actions>

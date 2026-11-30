@@ -5,7 +5,13 @@
       @for (url of saved(); track url; let i = $index) {
         <li>
           <img [src]="url" [alt]="'Photo ' + (i + 1)" />
-          <button mat-icon-button type="button" class="remove" [attr.aria-label]="'Remove photo ' + (i + 1)" (click)="removeSaved(url)">
+          <button
+            mat-icon-button
+            type="button"
+            class="remove"
+            [attr.aria-label]="'Remove photo ' + (i + 1)"
+            (click)="removeSaved(url)"
+          >
             <np-icon name="x" class="mat-icon" matButtonIcon />
           </button>
         </li>
@@ -21,7 +27,9 @@
       [maxFileSize]="maxBytes"
       [fileLimit]="room()"
       chooseLabel="Choose photos"
-      [hint]="'JPEG, PNG or WebP · up to 2 MB each · ' + (left() ? left() + ' more' : 'limit reached')"
+      [hint]="
+        'JPEG, PNG or WebP · up to 2 MB each · ' + (left() ? left() + ' more' : 'limit reached')
+      "
       [uploadHandler]="upload"
       (remove)="removed($event.file)"
     />
