@@ -182,7 +182,13 @@
 }
 
 .menu-section {
-  scroll-margin-top: 130px;
+  // A jump from the menu stops the heading just under the sticky top bar (64px, 72px on
+  // desktop, below the status bar in the installed app), like the sidebar's `top: 88px`.
+  scroll-margin-top: calc(64px + env(safe-area-inset-top) + var(--bb-space-3));
+
+  @include bp.desktop-up {
+    scroll-margin-top: calc(72px + var(--bb-space-4));
+  }
   margin-bottom: var(--bb-space-5);
 
   h2 {
