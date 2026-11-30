@@ -59,5 +59,6 @@
 
   button[type='submit'] {
     width: auto;
+    margin-left: auto; // on the right, also when it wraps under the note on a phone
   }
 }

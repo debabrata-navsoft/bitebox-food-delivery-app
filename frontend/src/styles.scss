@@ -1926,8 +1926,9 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
         }
       }
     }
-    // Actions form a right-aligned row at the foot; one icon action (⋮) sits beside the title
-    // instead (a labelled one there would squeeze the title).
+    // Actions form a right-aligned row at the foot. A single one sits beside the title instead:
+    // always an icon (⋮); a labelled one (Refund) only beside a plain title, as beside a photo
+    // or sub-lines (a restaurant's cuisines) it would squeeze them.
     td.actions {
       display: flex;
       align-items: center;
@@ -1938,11 +1939,12 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
       #{$text-button} {
         height: 32px;
       }
-      &#{$single-action}:not(:has(> .txt, > #{$text-button})) {
-        grid-area: 1 / 2;
-        align-self: center;
-        padding: 0;
-      }
+    }
+    td.actions#{$single-action}:not(:has(> .txt, > #{$text-button})),
+    td:first-child:not(:has(.sub, .bb-avatar, img)) ~ td.actions#{$single-action} {
+      grid-area: 1 / 2;
+      align-self: center;
+      padding: 0;
     }
   }
 }

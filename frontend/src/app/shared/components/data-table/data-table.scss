@@ -42,8 +42,14 @@ td.center {
   td.center {
     text-align: right;
   }
-  td:not(:first-child) .cell {
-    justify-content: flex-end;
+  td:not(:first-child) {
+    .cell {
+      justify-content: flex-end;
+    }
+    // A value with sub-lines (e.g. "Available" over "Location 1:24 PM"): every line on the right.
+    .text {
+      align-items: flex-end;
+    }
   }
 }
 
