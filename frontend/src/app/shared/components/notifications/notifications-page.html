@@ -1,4 +1,5 @@
-<bb-page-header class="inline-actions"
+<bb-page-header
+  class="inline-actions"
   title="Notifications"
   [subtitle]="inbox.unread() ? inbox.unread() + ' unread' : 'You\'re all caught up.'"
 >
@@ -44,7 +45,9 @@
         @let unread = isUnread(n);
         <li>
           <button type="button" class="row" [class.unread]="unread" (click)="open(n)">
-            <span class="icon" aria-hidden="true"><np-icon [name]="(icon(n.type)) | npIcon" class="mat-icon" matButtonIcon /></span>
+            <span class="icon" aria-hidden="true"
+              ><np-icon [name]="icon(n.type) | npIcon" class="mat-icon" matButtonIcon
+            /></span>
             <span class="text">
               <span class="title">{{ n.title }}</span>
               @if (n.body) {
@@ -62,13 +65,6 @@
         </li>
       }
     </ul>
-    <mat-paginator
-      [length]="list.data()!.pagination.total"
-      [pageIndex]="list.data()!.pagination.page - 1"
-      [pageSize]="list.data()!.pagination.limit"
-      [pageSizeOptions]="[20, 50, 100]"
-      (page)="list.onPage($event)"
-      aria-label="Notification pages"
-    />
+    <bb-pager [list]="list" [rowsOptions]="[20, 50, 100]" />
   }
 </div>

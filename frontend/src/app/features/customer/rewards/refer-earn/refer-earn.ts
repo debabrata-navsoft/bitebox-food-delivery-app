@@ -1,9 +1,9 @@
+import { Pager } from '../../../../shared/components/pager/pager';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { IconComponent, SelectOption } from 'nexprime';
 import { resourceError, resourceValue } from '../../../../shared/utils/api-error';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -25,9 +25,9 @@ import { RewardsNav } from '../rewards-nav/rewards-nav';
 @Component({
   selector: 'bb-refer-earn',
   imports: [
+    Pager,
     DatePipe,
     MatButtonModule,
-    MatPaginatorModule,
     IconComponent,
     NP_FORM_FIELDS,
     EmptyState,
@@ -56,14 +56,20 @@ export class ReferEarn {
   protected readonly filters = form(this.filterModel);
   protected readonly statusOptions: SelectOption[] = [
     { value: '', label: 'All friends' },
-    ...(['REGISTERED', 'FIRST_ORDER_PLACED', 'REWARD_CREDITED', 'EXPIRED', 'NOT_ELIGIBLE'] as const).map((s) => ({
+    ...(
+      ['REGISTERED', 'FIRST_ORDER_PLACED', 'REWARD_CREDITED', 'EXPIRED', 'NOT_ELIGIBLE'] as const
+    ).map((s) => ({
       value: s,
       label: REFERRAL_STATUS_LABEL[s],
     })),
   ];
   protected readonly list = pagedList(
-    (page, limit) => this.api.referralHistory({ status: this.filterModel().status || undefined, page, limit }),
-    { filterKey: () => this.filterModel().status, errorText: 'Could not load your invited friends.' },
+    (page, limit) =>
+      this.api.referralHistory({ status: this.filterModel().status || undefined, page, limit }),
+    {
+      filterKey: () => this.filterModel().status,
+      errorText: 'Could not load your invited friends.',
+    },
   );
 
   private shareText(): string {

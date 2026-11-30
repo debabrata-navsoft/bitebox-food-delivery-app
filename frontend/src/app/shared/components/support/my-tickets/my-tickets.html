@@ -1,5 +1,9 @@
 <section class="page" [class.bb-container]="base.isCustomer()">
-  <bb-page-header class="inline-actions" title="Help & support" subtitle="Questions or problems with an order, a payment or your account? We reply here.">
+  <bb-page-header
+    class="inline-actions"
+    title="Help & support"
+    subtitle="Questions or problems with an order, a payment or your account? We reply here."
+  >
     <button mat-flat-button type="button" (click)="create()">
       <np-icon name="plus" class="mat-icon" matButtonIcon />
       New ticket
@@ -16,7 +20,9 @@
   @if (list.error(); as message) {
     <div class="bb-alert error" role="alert">
       <np-icon name="circle-alert" class="mat-icon" matButtonIcon />
-      <span>{{ message }} <button class="bb-link-button" (click)="list.load(1)">Retry</button></span>
+      <span
+        >{{ message }} <button class="bb-link-button" (click)="list.load(1)">Retry</button></span
+      >
     </div>
   }
 
@@ -49,20 +55,17 @@
                 </span>
               </span>
               <span class="bb-badge tone-{{ statusTone[t.status] }}">
-                {{ t.status === 'waiting_for_response' ? 'Waiting for your reply' : statusLabel[t.status] }}
+                {{
+                  t.status === 'waiting_for_response'
+                    ? 'Waiting for your reply'
+                    : statusLabel[t.status]
+                }}
               </span>
             </a>
           </li>
         }
       </ul>
-      <mat-paginator
-        [length]="list.data()!.pagination.total"
-        [pageIndex]="list.data()!.pagination.page - 1"
-        [pageSize]="list.data()!.pagination.limit"
-        [pageSizeOptions]="[20, 50]"
-        (page)="list.onPage($event)"
-        aria-label="Ticket pages"
-      />
+      <bb-pager [list]="list" [rowsOptions]="[20, 50]" />
     }
   </div>
 </section>

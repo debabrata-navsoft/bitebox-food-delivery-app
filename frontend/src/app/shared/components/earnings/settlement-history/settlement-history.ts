@@ -1,6 +1,7 @@
+import { Pager } from '../../pager/pager';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
-import { ButtonComponent, ButtonToggleComponent, PaginationComponent } from 'nexprime';
+import { ButtonComponent, ButtonToggleComponent } from 'nexprime';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { PartnerFinanceService } from '../../../../core/services/partner-finance.service';
 import { EarningsScope } from '../../../../core/services/reports.service';
@@ -27,10 +28,10 @@ const SETTLEMENT_LABEL = { due: 'Due', pending: PAYOUT_LABEL.pending, paid: PAYO
 @Component({
   selector: 'bb-settlement-history',
   imports: [
+    Pager,
     DatePipe,
     ButtonComponent,
     ButtonToggleComponent,
-    PaginationComponent,
     ListEmpty,
     InrPipe,
     ListToolbar,
@@ -62,11 +63,14 @@ export class SettlementHistory implements OnInit {
   ];
 
   // Lazy: the `scope` input is only set after construction (loaded in ngOnInit).
-  protected readonly settlementList = filteredList((query) => this.api.settlements(this.scope(), query), {
-    limit: 10,
-    lazy: true,
-    errorText: 'Could not load your settlements.',
-  });
+  protected readonly settlementList = filteredList(
+    (query) => this.api.settlements(this.scope(), query),
+    {
+      limit: 10,
+      lazy: true,
+      errorText: 'Could not load your settlements.',
+    },
+  );
   protected readonly settlements = this.settlementList.list;
   protected readonly payoutList = filteredList((query) => this.api.payouts(this.scope(), query), {
     limit: 10,

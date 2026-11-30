@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 .head h2 {
   margin: 0;
   font-size: 1.15rem;
@@ -45,14 +47,18 @@
 
 .subject-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--bb-space-2);
   margin-bottom: var(--bb-space-2);
+
+  .bb-status {
+    flex: none; // the status stays on the right; a long subject wraps beside it
+  }
 }
 
 .subject {
+  min-width: 0;
   margin: 0;
   font-size: 0.95rem;
 }
@@ -89,6 +95,12 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--bb-space-2);
+
+  // Phones: the buttons share the width evenly (History · Hide · Remove in one row).
+  @include bp.phone-only {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  }
 }
 
 .footer {

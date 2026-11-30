@@ -1,12 +1,17 @@
+import { Pager } from '../../../../shared/components/pager/pager';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormRoot, TreeValidationResult, form, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { IconComponent, SelectOption } from 'nexprime';
 import { firstValueFrom } from 'rxjs';
-import { errorMessage, fieldErrors, resourceError, resourceValue } from '../../../../shared/utils/api-error';
+import {
+  errorMessage,
+  fieldErrors,
+  resourceError,
+  resourceValue,
+} from '../../../../shared/utils/api-error';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { RewardsService } from '../../../../core/services/rewards.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
@@ -24,16 +29,15 @@ import { InrPipe } from '../../../../shared/pipes/money.pipes';
 import { birthDateRange, isoDay } from '../../../../shared/utils/dates';
 import { RewardsNav } from '../rewards-nav/rewards-nav';
 
-
 /** Special rewards: birthday and welcome bonuses, campaigns to claim, and reward history. */
 @Component({
   selector: 'bb-special-rewards',
   imports: [
+    Pager,
     DatePipe,
     FormRoot,
     NP_FORM_FIELDS,
     MatButtonModule,
-    MatPaginatorModule,
     IconComponent,
     EmptyState,
     PageHeader,
@@ -56,7 +60,10 @@ export class SpecialRewards {
 
   protected readonly campaignsRes = rxResource({ stream: () => this.api.campaigns() });
   protected readonly campaigns = resourceValue(this.campaignsRes);
-  protected readonly campaignsError = resourceError(this.campaignsRes, 'Could not load current offers.');
+  protected readonly campaignsError = resourceError(
+    this.campaignsRes,
+    'Could not load current offers.',
+  );
   protected readonly claiming = signal<string | null>(null);
 
   protected readonly filterModel = signal({ rewardType: '' });
@@ -70,8 +77,15 @@ export class SpecialRewards {
   ];
   protected readonly history = pagedList(
     (page, limit) =>
-      this.api.history({ rewardType: (this.filterModel().rewardType || undefined) as RewardType | undefined, page, limit }),
-    { filterKey: () => this.filterModel().rewardType, errorText: 'Could not load your reward history.' },
+      this.api.history({
+        rewardType: (this.filterModel().rewardType || undefined) as RewardType | undefined,
+        page,
+        limit,
+      }),
+    {
+      filterKey: () => this.filterModel().rewardType,
+      errorText: 'Could not load your reward history.',
+    },
   );
 
   // Birthday (set once).

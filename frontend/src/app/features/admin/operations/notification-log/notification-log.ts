@@ -1,8 +1,9 @@
+import { Pager } from '../../../../shared/components/pager/pager';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
-import { ButtonComponent, IconComponent, PaginationComponent, SelectOption } from 'nexprime';
+import { ButtonComponent, IconComponent, SelectOption } from 'nexprime';
 import { errorMessage } from '../../../../shared/utils/api-error';
 import {
   DeliveryChannel,
@@ -38,11 +39,11 @@ const options = (any: string, labels: Record<string, string>): SelectOption[] =>
 @Component({
   selector: 'bb-notification-log',
   imports: [
+    Pager,
     DatePipe,
     NP_FORM_FIELDS,
     ButtonComponent,
     IconComponent,
-    PaginationComponent,
     EmptyState,
     PageHeader,
   ],

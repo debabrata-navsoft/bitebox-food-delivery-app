@@ -1,14 +1,8 @@
+import { Pager } from '../../pager/pager';
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  afterNextRender,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from 'nexprime';
 import { SupportService } from '../../../../core/services/support.service';
@@ -35,11 +29,11 @@ const STATUS_FILTER_LABEL = {
 @Component({
   selector: 'bb-my-tickets',
   imports: [
+    Pager,
     DatePipe,
     RouterLink,
     ListToolbar,
     MatButtonModule,
-    MatPaginatorModule,
     IconComponent,
     ListEmpty,
     PageHeader,

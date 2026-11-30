@@ -1524,11 +1524,10 @@ np-time-picker .time-picker-field {
   }
 }
 
-// A card holding a list or table edge to edge, with a paginator at the bottom.
+// A card holding a list or table edge to edge, with its pagination at the bottom.
 .bb-list-card {
   padding: 0;
   overflow: hidden;
-  --mat-paginator-container-background-color: var(--bb-surface);
 
   .bb-skeleton.row {
     display: block;
@@ -1598,7 +1597,7 @@ bb-list-toolbar + .bb-card {
   // …unless the pagination follows: then the columns end on a line above it (not on phones,
   // where rows are cards and every cell of the last card would get a line).
   @include bp.tablet-up {
-    .bb-table-scroll:is(:has(+ np-pagination), :has(+ mat-paginator)) > & tbody tr:last-child td {
+    .bb-table-scroll:has(+ np-pagination, + bb-pager) > & tbody tr:last-child td {
       border-bottom: 1px solid var(--bb-table-rule);
     }
   }
@@ -1801,19 +1800,6 @@ bb-list-toolbar + .bb-card {
 @include bp.below-desktop {
   body:has(.cart-bar) np-scroll-top.scroll-top {
     bottom: calc(var(--bb-tab-bar) + 18px + 72px);
-  }
-}
-
-// Phones: the paginator drops "Items per page" so the range and arrows fit on one row.
-@include bp.phone-only {
-  .mat-mdc-paginator .mat-mdc-paginator-page-size {
-    display: none;
-  }
-  .mat-mdc-paginator .mat-mdc-paginator-range-actions {
-    flex: 1;
-  }
-  .mat-mdc-paginator .mat-mdc-paginator-range-label {
-    margin-right: auto;
   }
 }
 

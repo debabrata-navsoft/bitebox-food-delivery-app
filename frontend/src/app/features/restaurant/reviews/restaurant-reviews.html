@@ -94,7 +94,12 @@
     <ul class="rows" [class.bb-dim]="list.loading()">
       @for (row of list.data()!.items; track row.order) {
         <li>
-          <button type="button" class="bb-review-row" (click)="open(row)" [attr.aria-label]="'Open the reviews of order ' + row.orderNumber">
+          <button
+            type="button"
+            class="bb-review-row"
+            (click)="open(row)"
+            [attr.aria-label]="'Open the reviews of order ' + row.orderNumber"
+          >
             <bb-review-order-row
               [orderNumber]="row.orderNumber"
               [author]="row.authorName"
@@ -102,7 +107,9 @@
               [reviews]="row.reviews"
             >
               @if (row.unanswered) {
-                <span badges class="needs">{{ row.unanswered }} need{{ row.unanswered === 1 ? 's' : '' }} a reply</span>
+                <span badges class="needs"
+                  >{{ row.unanswered }} need{{ row.unanswered === 1 ? 's' : '' }} a reply</span
+                >
               } @else {
                 <span badges class="done">Replied</span>
               }
@@ -112,14 +119,6 @@
         </li>
       }
     </ul>
-    <np-pagination
-      [page]="list.data()!.pagination.page"
-      [rows]="list.data()!.pagination.limit"
-      [totalRecords]="list.data()!.pagination.total"
-      [rowsOptions]="[10, 20, 50]"
-      variant="compact"
-      (pageChange)="list.goTo($event)"
-      (rowsChange)="list.goTo(1, $event)"
-    />
+    <bb-pager [list]="list" [rowsOptions]="[10, 20, 50]" />
   }
 </div>

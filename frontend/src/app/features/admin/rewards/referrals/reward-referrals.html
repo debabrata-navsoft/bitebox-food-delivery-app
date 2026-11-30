@@ -1,4 +1,8 @@
-<bb-page-header class="inline-actions" title="Referrals" subtitle="Who invited whom, how far each friend got, and referrals held for a closer look.">
+<bb-page-header
+  class="inline-actions"
+  title="Referrals"
+  subtitle="Who invited whom, how far each friend got, and referrals held for a closer look."
+>
   <button mat-stroked-button type="button" (click)="showHeld()">
     <np-icon name="shield-alert" class="mat-icon" matButtonIcon />Held for review
     @if (list.data()?.counts?.['HELD']; as held) {
@@ -7,7 +11,12 @@
   </button>
 </bb-page-header>
 
-<bb-list-toolbar [list]="referrals" [sections]="filterSections" searchLabel="Search referrals" placeholder="Name, email or code" />
+<bb-list-toolbar
+  [list]="referrals"
+  [sections]="filterSections"
+  searchLabel="Search referrals"
+  placeholder="Name, email or code"
+/>
 
 @if (list.error(); as message) {
   <div class="bb-alert error" role="alert">
@@ -64,7 +73,12 @@
               <td>
                 <span class="bb-badge {{ tone(r) }}">{{ rewardLabel[r.rewardStatus] }}</span>
                 @if (r.riskFlags.length) {
-                  <button type="button" class="bb-link-button sub" (click)="toggle(r)" [attr.aria-expanded]="expanded() === r.id">
+                  <button
+                    type="button"
+                    class="bb-link-button sub"
+                    (click)="toggle(r)"
+                    [attr.aria-expanded]="expanded() === r.id"
+                  >
                     {{ r.riskFlags.length }} risk signal{{ r.riskFlags.length > 1 ? 's' : '' }}
                   </button>
                 }
@@ -77,10 +91,24 @@
               </td>
               <td class="actions">
                 @if (canManage && r.rewardStatus === 'HELD') {
-                  <button mat-stroked-button type="button" [disabled]="busy() === r.id" (click)="approve(r)">Approve</button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="busy() === r.id"
+                    (click)="approve(r)"
+                  >
+                    Approve
+                  </button>
                 }
-                @if (canManage && (r.rewardStatus === 'HELD' || r.rewardStatus === 'NONE') && r.status !== 'EXPIRED' && r.status !== 'REJECTED') {
-                  <button mat-button type="button" [disabled]="busy() === r.id" (click)="reject(r)">Reject</button>
+                @if (
+                  canManage &&
+                  (r.rewardStatus === 'HELD' || r.rewardStatus === 'NONE') &&
+                  r.status !== 'EXPIRED' &&
+                  r.status !== 'REJECTED'
+                ) {
+                  <button mat-button type="button" [disabled]="busy() === r.id" (click)="reject(r)">
+                    Reject
+                  </button>
                 }
               </td>
             </tr>
@@ -89,16 +117,28 @@
                 <td colspan="6">
                   <ul class="flags">
                     @for (f of r.riskFlags; track f) {
-                      <li><np-icon name="flag" class="mat-icon" matButtonIcon />{{ riskLabel[f] ?? f }}</li>
+                      <li>
+                        <np-icon name="flag" class="mat-icon" matButtonIcon />{{
+                          riskLabel[f] ?? f
+                        }}
+                      </li>
                     }
                   </ul>
                   <ol class="timeline">
                     @for (h of r.history; track $index) {
-                      <li>{{ h.at | date: 'd MMM y, h:mm a' }} · {{ statusLabel[h.status] }}{{ h.note ? ': ' + h.note : '' }}</li>
+                      <li>
+                        {{ h.at | date: 'd MMM y, h:mm a' }} · {{ statusLabel[h.status]
+                        }}{{ h.note ? ': ' + h.note : '' }}
+                      </li>
                     }
                   </ol>
                   @if (r.referrer) {
-                    <a class="small" [routerLink]="['/admin/rewards/transactions']" [queryParams]="{ userId: r.referrer.id }">Referrer's coin history</a>
+                    <a
+                      class="small"
+                      [routerLink]="['/admin/rewards/transactions']"
+                      [queryParams]="{ userId: r.referrer.id }"
+                      >Referrer's coin history</a
+                    >
                   }
                 </td>
               </tr>
@@ -107,13 +147,6 @@
         </tbody>
       </table>
     </div>
-    <mat-paginator
-      [length]="list.data()!.pagination.total"
-      [pageIndex]="list.data()!.pagination.page - 1"
-      [pageSize]="list.data()!.pagination.limit"
-      [pageSizeOptions]="[20, 50, 100]"
-      (page)="list.onPage($event)"
-      aria-label="Referral pages"
-    />
+    <bb-pager [list]="list" [rowsOptions]="[20, 50, 100]" />
   }
 </div>

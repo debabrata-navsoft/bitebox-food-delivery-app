@@ -1,4 +1,4 @@
-import { Injector, afterNextRender, inject } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender, inject } from '@angular/core';
 import { Observable, filter, takeUntil } from 'rxjs';
 
 // Dialogs don't close on a click outside them: only their own buttons, or Escape (keyboards).
@@ -33,8 +33,11 @@ export const lockDialog = (ref: object): void => void locked.add(ref);
  */
 export function keepMaterialDialogsOpenOnOutsideClick(): void {
   const injector = inject(Injector);
+  let destroyed = false;
+  inject(DestroyRef).onDestroy(() => (destroyed = true));
   afterNextRender(async () => {
     const { MatDialog } = await import('@angular/material/dialog');
+    if (destroyed) return; // the app went away while Material loaded (e.g. at the end of a test)
     injector.get(MatDialog).afterOpened.subscribe((ref) => {
       if (ref.disableClose) return; // it already stays open on its own
       ref.disableClose = true;

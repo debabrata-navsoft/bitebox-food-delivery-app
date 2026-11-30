@@ -68,14 +68,6 @@
         </li>
       }
     </ul>
-    <np-pagination
-      [page]="list.data()!.pagination.page"
-      [rows]="list.data()!.pagination.limit"
-      [totalRecords]="list.data()!.pagination.total"
-      [rowsOptions]="[10, 20, 50]"
-      variant="compact"
-      (pageChange)="list.goTo($event)"
-      (rowsChange)="list.goTo(1, $event)"
-    />
+    <bb-pager [list]="list" [rowsOptions]="[10, 20, 50]" />
   }
 </div>

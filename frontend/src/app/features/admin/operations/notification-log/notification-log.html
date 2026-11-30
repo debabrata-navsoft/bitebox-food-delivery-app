@@ -10,8 +10,8 @@
 
 @if (list.data()?.counts; as counts) {
   <p class="bb-muted counts">
-    {{ counts.sent ?? 0 }} sent · {{ counts.failed ?? 0 }} retrying · {{ counts.dead ?? 0 }} gave up ·
-    {{ counts.skipped ?? 0 }} skipped
+    {{ counts.sent ?? 0 }} sent · {{ counts.failed ?? 0 }} retrying · {{ counts.dead ?? 0 }} gave up
+    · {{ counts.skipped ?? 0 }} skipped
   </p>
 }
 
@@ -28,7 +28,11 @@
       <span class="bb-skeleton row-skeleton"></span>
     }
   } @else if (list.empty()) {
-    <bb-empty-state icon="circle-check" title="Nothing here" message="No notifications match these filters." />
+    <bb-empty-state
+      icon="circle-check"
+      title="Nothing here"
+      message="No notifications match these filters."
+    />
   } @else if (list.data(); as data) {
     <ul class="rows" [class.bb-dim]="list.loading()">
       @for (d of data.items; track d.id) {
@@ -61,14 +65,6 @@
         </li>
       }
     </ul>
-    <np-pagination
-      variant="compact"
-      [page]="data.pagination.page"
-      [rows]="data.pagination.limit"
-      [totalRecords]="data.pagination.total"
-      [rowsOptions]="[20, 50, 100]"
-      (pageChange)="list.goTo($event)"
-      (rowsChange)="list.goTo(1, $event)"
-    />
+    <bb-pager [list]="list" [rowsOptions]="[20, 50, 100]" />
   }
 </div>

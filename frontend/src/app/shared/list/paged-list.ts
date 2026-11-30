@@ -1,6 +1,5 @@
 import { DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { PageEvent } from '@angular/material/paginator';
 import { EMPTY, Observable, catchError, debounceTime, finalize, skip, tap } from 'rxjs';
 import { errorMessage } from '../utils/api-error';
 import { liveRefresh } from '../../core/services/poll';
@@ -87,10 +86,6 @@ export function pagedList<T extends { items: readonly unknown[] }>(
     /** Changes the shown rows in place (an optimistic edit or removal); the next load replaces them. */
     update: (change: (items: T['items']) => T['items']) =>
       data.update((d) => d && { ...d, items: change(d.items) }),
-    onPage: (event: PageEvent) => {
-      limit = event.pageSize;
-      load(event.pageIndex + 1);
-    },
     /** For np-pagination: `(pageChange)` → goTo(page); `(rowsChange)` → goTo(1, rows). */
     goTo: (nextPage: number, rows?: number) => {
       if (rows) limit = rows;

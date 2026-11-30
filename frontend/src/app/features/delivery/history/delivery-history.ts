@@ -1,4 +1,5 @@
-import { IconComponent, PaginationComponent } from 'nexprime';
+import { Pager } from '../../../shared/components/pager/pager';
+import { IconComponent } from 'nexprime';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RiderService } from '../../../core/services/order-management.service';
@@ -12,9 +13,9 @@ import { InrPipe } from '../../../shared/pipes/money.pipes';
 @Component({
   selector: 'bb-delivery-history',
   imports: [
+    Pager,
     DatePipe,
     IconComponent,
-    PaginationComponent,
     ListEmpty,
     ListToolbar,
     OrderStatusChip,

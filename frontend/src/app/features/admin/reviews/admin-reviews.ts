@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Pager } from '../../../shared/components/pager/pager';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { IconComponent, TabsComponent } from 'nexprime';
 import { ReviewService } from '../../../core/services/review.service';
 import { ListEmpty } from '../../../shared/components/list-empty/list-empty';
@@ -25,9 +32,9 @@ const TABS = ['all', 'reported', 'analytics'] as const;
 @Component({
   selector: 'bb-admin-reviews',
   imports: [
+    Pager,
     ListToolbar,
     MatButtonModule,
-    MatPaginatorModule,
     TabsComponent,
     IconComponent,
     ListEmpty,
@@ -98,6 +105,8 @@ export class AdminReviews {
   protected statusNote(row: AdminOrderReviews): string | null {
     const off = row.reviews.filter((r) => r.status !== 'published');
     if (!off.length) return null;
-    return off.length === 1 ? `1 ${STATUS_LABEL[off[0].status].toLowerCase()}` : `${off.length} not public`;
+    return off.length === 1
+      ? `1 ${STATUS_LABEL[off[0].status].toLowerCase()}`
+      : `${off.length} not public`;
   }
 }

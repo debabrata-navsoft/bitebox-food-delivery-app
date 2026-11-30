@@ -1,11 +1,15 @@
+import { Pager } from '../../../shared/components/pager/pager';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { BbDialog } from '../../../shared/dialog/bb-dialog';
-import { IconComponent, PaginationComponent } from 'nexprime';
+import { IconComponent } from 'nexprime';
 import { errorMessage } from '../../../shared/utils/api-error';
 import { ReviewService } from '../../../core/services/review.service';
 import { ListEmpty } from '../../../shared/components/list-empty/list-empty';
-import { FilterValue, onlyValue } from '../../../shared/components/filter-panel/filter-panel.models';
+import {
+  FilterValue,
+  onlyValue,
+} from '../../../shared/components/filter-panel/filter-panel.models';
 import { ListToolbar } from '../../../shared/components/list-toolbar/list-toolbar';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { RatingSummary } from '../../../shared/components/rating-summary/rating-summary';
@@ -20,14 +24,13 @@ import {
 } from '../../../core/models/review.models';
 import { openRestaurantOrderReviews } from './order-dialog/restaurant-order-dialog';
 
-
 /** Reviews of the restaurant and its dishes, one row per order; the order dialog holds the replies. */
 @Component({
   selector: 'bb-restaurant-reviews',
   imports: [
+    Pager,
     DecimalPipe,
     ListToolbar,
-    PaginationComponent,
     IconComponent,
     ListEmpty,
     PageHeader,

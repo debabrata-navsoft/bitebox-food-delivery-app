@@ -1,7 +1,13 @@
 <!-- The page's "Settlements and payouts" tab names this card. -->
 <section class="bb-card history" aria-label="Settlements and payouts">
   <header>
-    <np-button-toggle [options]="views" [value]="view()" (valueChange)="select($event)" ariaLabel="Show" [showCheck]="false" />
+    <np-button-toggle
+      [options]="views"
+      [value]="view()"
+      (valueChange)="select($event)"
+      ariaLabel="Show"
+      [showCheck]="false"
+    />
   </header>
 
   @if (view() === 'settlements') {
@@ -12,7 +18,9 @@
       placeholder="Order number"
     />
     @if (settlements.error(); as message) {
-      <p class="error" role="alert">{{ message }} <button class="bb-link-button" (click)="settlements.load(1)">Retry</button></p>
+      <p class="error" role="alert">
+        {{ message }} <button class="bb-link-button" (click)="settlements.load(1)">Retry</button>
+      </p>
     } @else if (settlements.empty()) {
       <bb-list-empty
         [list]="settlementList"
@@ -30,7 +38,8 @@
               <span class="bb-muted small">
                 {{ s.settledAt | date: 'd MMM, h:mm a' }}
                 @if (scope() === 'restaurant') {
-                  · food {{ s.foodPaise | inr }} · {{ s.commissionBp / 100 }}% commission {{ s.commissionPaise | inr }}
+                  · food {{ s.foodPaise | inr }} · {{ s.commissionBp / 100 }}% commission
+                  {{ s.commissionPaise | inr }}
                   @if (s.refundAdjustmentPaise) {
                     · refund −{{ s.refundAdjustmentPaise | inr }}
                   }
@@ -44,13 +53,7 @@
           </li>
         }
       </ul>
-      <np-pagination
-        variant="compact"
-        [page]="d.pagination.page"
-        [rows]="d.pagination.limit"
-        [totalRecords]="d.pagination.total"
-        (pageChange)="settlements.goTo($event)"
-      />
+      <bb-pager [list]="settlements" />
     }
   } @else {
     <bb-list-toolbar
@@ -60,7 +63,9 @@
       placeholder="Transfer reference"
     />
     @if (payouts.error(); as message) {
-      <p class="error" role="alert">{{ message }} <button class="bb-link-button" (click)="payouts.load(1)">Retry</button></p>
+      <p class="error" role="alert">
+        {{ message }} <button class="bb-link-button" (click)="payouts.load(1)">Retry</button>
+      </p>
     } @else if (payouts.empty()) {
       <bb-list-empty
         [list]="payoutList"
@@ -83,7 +88,9 @@
               </span>
             </div>
             <strong class="amount">{{ p.amountPaise | inr }}</strong>
-            <span class="bb-badge tone-{{ payoutTone[p.status] }}">{{ payoutLabel[p.status] }}</span>
+            <span class="bb-badge tone-{{ payoutTone[p.status] }}">{{
+              payoutLabel[p.status]
+            }}</span>
             @if (p.status !== 'cancelled') {
               <np-button
                 size="small"
@@ -98,13 +105,7 @@
           </li>
         }
       </ul>
-      <np-pagination
-        variant="compact"
-        [page]="d.pagination.page"
-        [rows]="d.pagination.limit"
-        [totalRecords]="d.pagination.total"
-        (pageChange)="payouts.goTo($event)"
-      />
+      <bb-pager [list]="payouts" />
     }
   }
 </section>

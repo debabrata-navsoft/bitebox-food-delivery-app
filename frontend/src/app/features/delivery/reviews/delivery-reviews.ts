@@ -1,6 +1,7 @@
+import { Pager } from '../../../shared/components/pager/pager';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { BbDialog } from '../../../shared/dialog/bb-dialog';
-import { ButtonComponent, IconComponent, PaginationComponent } from 'nexprime';
+import { ButtonComponent, IconComponent } from 'nexprime';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ReviewService } from '../../../core/services/review.service';
 import { ListEmpty } from '../../../shared/components/list-empty/list-empty';
@@ -17,8 +18,8 @@ import { RATING_SECTION, RiderReview, SORT_OPTIONS } from '../../../core/models/
 @Component({
   selector: 'bb-delivery-reviews',
   imports: [
+    Pager,
     ButtonComponent,
-    PaginationComponent,
     IconComponent,
     ListEmpty,
     ListToolbar,

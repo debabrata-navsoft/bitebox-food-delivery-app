@@ -1,0 +1,11 @@
+@if (list().data()?.pagination; as p) {
+  <np-pagination
+    variant="compact"
+    [page]="p.page"
+    [rows]="p.limit"
+    [totalRecords]="p.total"
+    [rowsOptions]="rowsOptions()"
+    (pageChange)="list().goTo($event)"
+    (rowsChange)="list().goTo(1, $event)"
+  />
+}

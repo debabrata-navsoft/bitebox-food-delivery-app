@@ -1,10 +1,10 @@
+import { Pager } from '../pager/pager';
 import { NpIconPipe } from '../../pipes/np-icon-name';
 import { ButtonToggleComponent, IconComponent } from 'nexprime';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { InboxService } from '../../../core/services/inbox.service';
 import { RealtimeService } from '../../../core/services/realtime.service';
 import { EmptyState } from '../empty-state/empty-state';
@@ -17,12 +17,12 @@ import { AppNotification, notificationIcon } from '../../../core/models/payment.
 @Component({
   selector: 'bb-notifications-page',
   imports: [
+    Pager,
     DatePipe,
     MatButtonModule,
     ButtonToggleComponent,
     IconComponent,
     NpIconPipe,
-    MatPaginatorModule,
     EmptyState,
     PageHeader,
     PushSettings,

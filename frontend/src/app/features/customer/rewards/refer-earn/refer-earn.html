@@ -1,11 +1,17 @@
 <section class="bb-container page">
-  <bb-page-header title="Refer & earn" subtitle="Invite friends to BiteBox. You both earn coins when their first order is delivered." />
+  <bb-page-header
+    title="Refer & earn"
+    subtitle="Invite friends to BiteBox. You both earn coins when their first order is delivered."
+  />
   <bb-rewards-nav />
 
   @if (error(); as message) {
     <div class="bb-alert error" role="alert">
       <np-icon name="circle-alert" class="mat-icon" matButtonIcon />
-      <span>{{ message }} <button class="bb-link-button" (click)="referral.reload()">Retry</button></span>
+      <span
+        >{{ message }}
+        <button class="bb-link-button" (click)="referral.reload()">Retry</button></span
+      >
     </div>
   }
 
@@ -21,10 +27,13 @@
       <div class="offer">
         <np-icon name="party-popper" class="mat-icon offer-icon" matButtonIcon />
         <div>
-          <h2>You get {{ d.rules.referrerCoins }} coins, your friend gets {{ d.rules.referredCoins }}</h2>
+          <h2>
+            You get {{ d.rules.referrerCoins }} coins, your friend gets {{ d.rules.referredCoins }}
+          </h2>
           <p class="bb-muted">
-            When a friend signs up with your code and their first order of {{ d.rules.minOrderPaise | inr }} or more is delivered
-            within {{ d.rules.attributionDays }} days.
+            When a friend signs up with your code and their first order of
+            {{ d.rules.minOrderPaise | inr }} or more is delivered within
+            {{ d.rules.attributionDays }} days.
           </p>
         </div>
       </div>
@@ -51,8 +60,18 @@
     </div>
 
     <section class="bb-grid cols-4 tiles" aria-label="Referral statistics">
-      <bb-stat-tile icon="users-round" label="Friends invited" [value]="d.stats.invited" [hint]="d.stats.remaining + ' invites left'" />
-      <bb-stat-tile icon="hourglass" label="Pending" [value]="d.stats.pending" hint="Signed up, first order not delivered yet" />
+      <bb-stat-tile
+        icon="users-round"
+        label="Friends invited"
+        [value]="d.stats.invited"
+        [hint]="d.stats.remaining + ' invites left'"
+      />
+      <bb-stat-tile
+        icon="hourglass"
+        label="Pending"
+        [value]="d.stats.pending"
+        hint="Signed up, first order not delivered yet"
+      />
       <bb-stat-tile icon="circle-check" label="Successful" [value]="d.stats.successful" />
       <bb-stat-tile icon="coins" label="Coins earned" [value]="d.stats.coinsEarned" />
     </section>
@@ -65,7 +84,8 @@
           @if (rb.status === 'REWARD_CREDITED') {
             you received {{ rb.coins }} bonus coins.
           } @else if (rb.status === 'REGISTERED' || rb.status === 'FIRST_ORDER_PLACED') {
-            your bonus arrives when your first qualifying order is delivered (by {{ rb.expiresAt | date: 'd MMM y' }}).
+            your bonus arrives when your first qualifying order is delivered (by
+            {{ rb.expiresAt | date: 'd MMM y' }}).
           } @else {
             {{ statusLabel[rb.status] }}.
           }
@@ -86,12 +106,19 @@
   <section class="friends" aria-labelledby="friends-title">
     <div class="friends-head">
       <h2 class="bb-h3" id="friends-title">Invited friends</h2>
-      <np-select class="status-filter" [formField]="filters.status" ariaLabel="Show" [options]="statusOptions" />
+      <np-select
+        class="status-filter"
+        [formField]="filters.status"
+        ariaLabel="Show"
+        [options]="statusOptions"
+      />
     </div>
     @if (list.error(); as message) {
       <div class="bb-alert error" role="alert">
         <np-icon name="circle-alert" class="mat-icon" matButtonIcon />
-        <span>{{ message }} <button class="bb-link-button" (click)="list.load(1)">Retry</button></span>
+        <span
+          >{{ message }} <button class="bb-link-button" (click)="list.load(1)">Retry</button></span
+        >
       </div>
     }
     <div class="bb-card bb-list-card" [attr.aria-busy]="list.loading()">
@@ -100,7 +127,11 @@
           <span class="bb-skeleton row"></span>
         }
       } @else if (list.empty()) {
-        <bb-empty-state icon="user-plus" title="No friends here yet" message="Friends who sign up with your code appear here." />
+        <bb-empty-state
+          icon="user-plus"
+          title="No friends here yet"
+          message="Friends who sign up with your code appear here."
+        />
       } @else {
         <ul class="friend-list" [class.bb-dim]="list.loading()">
           @for (f of list.data()!.items; track f.id) {
@@ -112,7 +143,10 @@
               @if (step(f.status) >= 0) {
                 <ol class="progress" [attr.aria-label]="'Progress: ' + statusLabel[f.status]">
                   @for (s of steps; track s; let i = $index) {
-                    <li [class.done]="i <= step(f.status)" [attr.aria-current]="i === step(f.status) ? 'step' : null">
+                    <li
+                      [class.done]="i <= step(f.status)"
+                      [attr.aria-current]="i === step(f.status) ? 'step' : null"
+                    >
                       <span class="bb-sr-only">{{ statusLabel[s] }}</span>
                     </li>
                   }
@@ -123,14 +157,7 @@
             </li>
           }
         </ul>
-        <mat-paginator
-          [length]="list.data()!.pagination.total"
-          [pageIndex]="list.data()!.pagination.page - 1"
-          [pageSize]="list.data()!.pagination.limit"
-          [pageSizeOptions]="[20, 50]"
-          (page)="list.onPage($event)"
-          aria-label="Friend pages"
-        />
+        <bb-pager [list]="list" [rowsOptions]="[20, 50]" />
       }
     </div>
   </section>

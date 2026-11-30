@@ -1,8 +1,8 @@
+import { Pager } from '../../../../shared/components/pager/pager';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { form } from '@angular/forms/signals';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { RouterLink } from '@angular/router';
 import { IconComponent, SelectOption } from 'nexprime';
 import { resourceError, resourceValue } from '../../../../shared/utils/api-error';
@@ -25,9 +25,9 @@ import { RewardsNav } from '../rewards-nav/rewards-nav';
 @Component({
   selector: 'bb-coins-wallet',
   imports: [
+    Pager,
     DatePipe,
     RouterLink,
-    MatPaginatorModule,
     IconComponent,
     NP_FORM_FIELDS,
     EmptyState,
@@ -63,7 +63,11 @@ export class CoinsWallet {
 
   protected readonly list = pagedList(
     (page, limit) =>
-      this.api.transactions({ type: (this.filterModel().type || undefined) as CoinTxnType | undefined, page, limit }),
+      this.api.transactions({
+        type: (this.filterModel().type || undefined) as CoinTxnType | undefined,
+        page,
+        limit,
+      }),
     { filterKey: () => this.filterModel().type, errorText: 'Could not load your coin history.' },
   );
 

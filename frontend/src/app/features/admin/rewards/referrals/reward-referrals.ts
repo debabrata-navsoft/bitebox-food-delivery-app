@@ -1,8 +1,8 @@
+import { Pager } from '../../../../shared/components/pager/pager';
 import { TableLabels } from '../../../../shared/directives/table-labels';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatPaginatorModule } from '@angular/material/paginator';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from 'nexprime';
 import { switchMap } from 'rxjs';
@@ -14,7 +14,12 @@ import { confirmed } from '../../../../shared/components/confirm-dialog/confirm-
 import { ListEmpty } from '../../../../shared/components/list-empty/list-empty';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { ListToolbar } from '../../../../shared/components/list-toolbar/list-toolbar';
-import { datesSection, filterOptions, filteredList, optionsSection } from '../../../../shared/list/filtered-list';
+import {
+  datesSection,
+  filterOptions,
+  filteredList,
+  optionsSection,
+} from '../../../../shared/list/filtered-list';
 import {
   AdminReferral,
   REFERRAL_REWARD_LABEL,
@@ -27,7 +32,16 @@ import { BbDialog } from '../../../../shared/dialog/bb-dialog';
 @Component({
   selector: 'bb-reward-referrals',
   imports: [
-    TableLabels,DatePipe, RouterLink, ListToolbar, MatButtonModule, MatPaginatorModule, IconComponent, ListEmpty, PageHeader],
+    Pager,
+    TableLabels,
+    DatePipe,
+    RouterLink,
+    ListToolbar,
+    MatButtonModule,
+    IconComponent,
+    ListEmpty,
+    PageHeader,
+  ],
   templateUrl: './reward-referrals.html',
   styleUrl: './reward-referrals.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,7 +89,9 @@ export class RewardReferralsPage {
   }
 
   protected orderNumber(r: AdminReferral): string | null {
-    return typeof r.qualifyingOrder === 'object' && r.qualifyingOrder ? r.qualifyingOrder.orderNumber : null;
+    return typeof r.qualifyingOrder === 'object' && r.qualifyingOrder
+      ? r.qualifyingOrder.orderNumber
+      : null;
   }
 
   protected tone(r: AdminReferral): string {
