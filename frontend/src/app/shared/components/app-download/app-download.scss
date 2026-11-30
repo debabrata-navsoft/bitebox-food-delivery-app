@@ -1,0 +1,121 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+// A plum card: the pitch and buttons, and a QR code beside them on wider screens.
+.app-download-banner {
+  position: relative;
+  display: grid;
+  gap: var(--bb-space-5);
+  align-items: center;
+  padding: var(--bb-space-5) var(--bb-space-4);
+  border-radius: var(--bb-radius-lg);
+  background:
+    radial-gradient(circle at 100% 100%, rgb(255 255 255 / 10%) 0, transparent 40%),
+    linear-gradient(135deg, var(--bb-brand) 0%, #3e1b55 100%);
+  color: #fff;
+  overflow: hidden;
+
+  @include bp.tablet-up {
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+    padding: var(--bb-space-6);
+  }
+
+  h2 {
+    margin: 2px 0 0;
+    color: #fff;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 var(--bb-space-4);
+    max-width: 540px;
+    color: rgb(255 255 255 / 85%);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .app-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: var(--bb-space-4);
+
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 12%);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+
+      np-icon {
+        color: var(--bb-amber);
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bb-space-3);
+    margin-top: var(--bb-space-4);
+
+    @include bp.phone-only {
+      flex-direction: column;
+      width: 100%;
+      gap: 10px;
+
+      button {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+        font-size: 0.95rem;
+      }
+    }
+
+    button.light {
+      color: #fff;
+      border: 1px solid rgb(255 255 255 / 25%);
+      &:hover {
+        background: rgb(255 255 255 / 10%);
+      }
+    }
+  }
+}
+
+.app-download-art {
+  display: none;
+
+  @include bp.tablet-up {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    align-items: flex-end;
+  }
+}
+
+// The small label above the title (the same look as the home hero's).
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--bb-space-4);
+  padding: 4px 12px 4px 8px;
+  border-radius: 999px;
+  background: rgb(255 181 46 / 18%);
+  color: var(--bb-amber);
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  np-icon {
+    --bb-icon-size: 18px;
+  }
+}

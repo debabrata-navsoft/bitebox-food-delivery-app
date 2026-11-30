@@ -21,10 +21,10 @@ import { CatalogService } from '../../../core/services/catalog.service';
 import { DeliveryLocationService } from '../../../core/services/delivery-location.service';
 import { LocationPickerDialog } from '../../../shared/components/location-picker/location-picker-dialog';
 import { RestaurantCard } from '../../../shared/components/restaurant-card/restaurant-card';
-import { AppQr } from '../../../shared/components/app-qr/app-qr';
+import { AppDownload } from '../../../shared/components/app-download/app-download';
+import { HeroArt } from './hero-art/hero-art';
 import { FoodCategory, Restaurant } from '../../../core/models/catalog.models';
 import { NP_FORM_FIELDS } from '../../../shared/forms/np-form-fields';
-import { InstallPromptService } from '../../../core/services/install-prompt.service';
 
 @Component({
   selector: 'bb-home',
@@ -37,7 +37,8 @@ import { InstallPromptService } from '../../../core/services/install-prompt.serv
     NpIconPipe,
     RestaurantCard,
     AnimateOnScrollComponent,
-    AppQr,
+    AppDownload,
+    HeroArt,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -47,7 +48,6 @@ export class Home {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
-  protected readonly installer = inject(InstallPromptService);
   protected readonly user = this.auth.displayUser;
   protected readonly sessionChecked = this.auth.initialised;
 
@@ -145,8 +145,6 @@ export class Home {
       text: 'Watch your rider on the map until it reaches your door.',
     },
   ];
-
-  protected readonly heroIcons = ['local_pizza', 'ramen_dining', 'lunch_dining', 'icecream'];
 
   /** What BiteBox really offers (shown under the hero search). */
   protected readonly perks = [

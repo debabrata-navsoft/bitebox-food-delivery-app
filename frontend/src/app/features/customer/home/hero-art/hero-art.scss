@@ -1,0 +1,138 @@
+@use 'breakpoints' as bp;
+
+// Illustration made from CSS shapes (no third-party imagery), in the hero's second column.
+:host {
+  position: relative;
+  display: none;
+
+  @include bp.desktop-up {
+    display: block;
+    height: 340px;
+  }
+}
+
+.glow,
+.ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.glow {
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgb(255 181 46 / 35%) 0, transparent 70%);
+}
+.ring {
+  width: 300px;
+  height: 300px;
+  border: 2px dashed rgb(255 246 229 / 18%);
+}
+
+.box {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -45%);
+  width: 180px;
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 30%));
+
+  .lid {
+    height: 42px;
+    border-radius: 14px;
+    background: var(--bb-amber);
+    transform: rotate(-8deg) translateY(-6px);
+  }
+
+  .body {
+    height: 130px;
+    margin-top: 8px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--bb-amber) 0%, var(--bb-amber-600) 100%);
+    display: grid;
+    place-items: center;
+  }
+
+  .smile {
+    width: 70px;
+    height: 34px;
+    border: 7px solid var(--bb-on-accent);
+    border-top: 0;
+    border-radius: 0 0 70px 70px;
+  }
+}
+
+.float {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: #fff6e5;
+  color: var(--bb-brand);
+  box-shadow: var(--bb-shadow);
+  animation: bob 4s ease-in-out infinite;
+
+  &.float-0 {
+    top: 4%;
+    left: 10%;
+  }
+  &.float-1 {
+    top: 0;
+    right: 12%;
+    animation-delay: -1s;
+  }
+  &.float-2 {
+    bottom: 10%;
+    left: 2%;
+    animation-delay: -2s;
+  }
+  &.float-3 {
+    bottom: 4%;
+    right: 6%;
+    animation-delay: -3s;
+  }
+}
+
+// Little "app" chips around the box.
+.badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bb-brand);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 22%);
+  animation: bob 5s ease-in-out infinite;
+  --bb-icon-size: 18px;
+
+  np-icon {
+    color: var(--bb-amber-600);
+  }
+  &.badge-track {
+    top: 38%;
+    left: -4%;
+    animation-delay: -2.5s;
+  }
+  &.badge-coins {
+    top: 30%;
+    right: -2%;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .badge {
+    animation: none;
+  }
+}

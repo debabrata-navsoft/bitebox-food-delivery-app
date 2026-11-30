@@ -1,9 +1,15 @@
 import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  DestroyRef,
+  Injectable,
+  Injector,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { isStandaloneApp, storageGet, storageSet } from '../../shared/utils/browser-storage';
 import { DevicePlatformInfo, detectPlatform } from '../../shared/utils/platform-detector';
-import { InstallDialog } from '../../shared/components/install-dialog/install-dialog';
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -17,7 +23,7 @@ const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
 @Injectable({ providedIn: 'root' })
 export class InstallPromptService {
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
 
   private readonly deferred = signal<BeforeInstallPromptEvent | null>(null);
   private readonly _installed = signal(false);
@@ -66,7 +72,7 @@ export class InstallPromptService {
   async install(): Promise<boolean> {
     const event = this.deferred();
     if (!event) {
-      this.showInstructions();
+      await this.showInstructions();
       return false;
     }
 
@@ -88,9 +94,17 @@ export class InstallPromptService {
     setTimeout(() => this._justInstalled.set(false), 6000);
   }
 
-  showInstructions(): void {
+  /**
+   * The how-to-install dialog. Material and the dialog (NexPrime) load only now: this service
+   * starts with the app, and importing them up front put both in every visitor's first download.
+   */
+  async showInstructions(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
-    this.dialog.open(InstallDialog, {
+    const [{ MatDialog }, { InstallDialog }] = await Promise.all([
+      import('@angular/material/dialog'),
+      import('../../shared/components/install-dialog/install-dialog'),
+    ]);
+    this.injector.get(MatDialog).open(InstallDialog, {
       width: '560px',
       maxWidth: '95vw',
       panelClass: 'bb-install-dialog-panel',

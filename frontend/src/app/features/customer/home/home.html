@@ -62,27 +62,7 @@
       </ul>
     </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <span class="glow"></span>
-      <span class="ring"></span>
-      <div class="box">
-        <div class="lid"></div>
-        <div class="body">
-          <span class="smile"></span>
-        </div>
-      </div>
-      @for (icon of heroIcons; track icon; let i = $index) {
-        <span class="float float-{{ i }}"
-          ><np-icon [name]="icon | npIcon" class="mat-icon" matButtonIcon
-        /></span>
-      }
-      <span class="badge badge-track"
-        ><np-icon name="bike" class="mat-icon" matButtonIcon />Live tracking</span
-      >
-      <span class="badge badge-coins"
-        ><np-icon name="coins" class="mat-icon" matButtonIcon />Earn coins</span
-      >
-    </div>
+    <bb-hero-art />
   </div>
   <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 60V30C240 0 480 0 720 22s480 38 720 8v30z" />
@@ -240,43 +220,7 @@
 
 <!-- App Download / Install Section -->
 <section id="app-download" class="bb-container section" aria-labelledby="app-download-title">
-  <div class="app-download-banner">
-    <div class="app-download-copy">
-      <span class="eyebrow">
-        <np-icon name="smartphone" class="mat-icon" matButtonIcon />
-        BiteBox on your device
-      </span>
-      <h2 id="app-download-title">Get the BiteBox app</h2>
-      <p>
-        Enjoy faster ordering, live GPS delivery tracking, and instant alerts. Install directly on
-        your desktop, mobile, or tablet — quick, free, and no app store needed.
-      </p>
-
-      <div class="app-features">
-        <span class="feature-pill"><np-icon name="zap" class="mat-icon" /> Fast ordering</span>
-        <span class="feature-pill"
-          ><np-icon name="map-pin" class="mat-icon" /> Live GPS tracking</span
-        >
-        <span class="feature-pill"><np-icon name="bell" class="mat-icon" /> Order alerts</span>
-      </div>
-
-      <div class="actions spaced">
-        <button mat-flat-button class="bb-btn-accent" type="button" (click)="installer.install()">
-          <np-icon name="download" class="mat-icon" matButtonIcon />
-          Install BiteBox
-        </button>
-        <button mat-button type="button" class="light" (click)="installer.showInstructions()">
-          <np-icon name="info" class="mat-icon" matButtonIcon />
-          How to install
-        </button>
-      </div>
-    </div>
-
-    <!-- Desktops and tablets: scan to get the app on a phone (phones use the button above). -->
-    <div class="app-download-art">
-      <bb-app-qr />
-    </div>
-  </div>
+  <bb-app-download />
 </section>
 
 <section class="bb-container section" aria-labelledby="how-title">

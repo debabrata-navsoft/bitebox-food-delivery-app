@@ -1,0 +1,19 @@
+<span class="glow"></span>
+<span class="ring"></span>
+<div class="box">
+  <div class="lid"></div>
+  <div class="body">
+    <span class="smile"></span>
+  </div>
+</div>
+@for (icon of icons; track icon; let i = $index) {
+  <span class="float float-{{ i }}"
+    ><np-icon [name]="icon | npIcon" class="mat-icon" matButtonIcon
+  /></span>
+}
+<span class="badge badge-track"
+  ><np-icon name="bike" class="mat-icon" matButtonIcon />Live tracking</span
+>
+<span class="badge badge-coins"
+  ><np-icon name="coins" class="mat-icon" matButtonIcon />Earn coins</span
+>

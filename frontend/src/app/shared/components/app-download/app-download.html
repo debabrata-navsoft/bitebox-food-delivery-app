@@ -1,0 +1,37 @@
+<div class="app-download-banner">
+  <div class="app-download-copy">
+    <span class="eyebrow">
+      <np-icon name="smartphone" class="mat-icon" matButtonIcon />
+      BiteBox on your device
+    </span>
+    <h2 id="app-download-title">Get the BiteBox app</h2>
+    <p>
+      Enjoy faster ordering, live GPS delivery tracking, and instant alerts. Install directly on
+      your desktop, mobile, or tablet — quick, free, and no app store needed.
+    </p>
+
+    <div class="app-features">
+      <span class="feature-pill"><np-icon name="zap" class="mat-icon" /> Fast ordering</span>
+      <span class="feature-pill"
+        ><np-icon name="map-pin" class="mat-icon" /> Live GPS tracking</span
+      >
+      <span class="feature-pill"><np-icon name="bell" class="mat-icon" /> Order alerts</span>
+    </div>
+
+    <div class="actions">
+      <button mat-flat-button class="bb-btn-accent" type="button" (click)="installer.install()">
+        <np-icon name="download" class="mat-icon" matButtonIcon />
+        Install BiteBox
+      </button>
+      <button mat-button type="button" class="light" (click)="installer.showInstructions()">
+        <np-icon name="info" class="mat-icon" matButtonIcon />
+        How to install
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktops and tablets: scan to get the app on a phone (phones use the button above). -->
+  <div class="app-download-art">
+    <bb-app-qr />
+  </div>
+</div>
