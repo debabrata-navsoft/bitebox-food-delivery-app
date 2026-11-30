@@ -37,6 +37,9 @@ import { CouponTicket } from '../../../shared/components/coupon-ticket/coupon-ti
 
 import { NP_FORM_FIELDS } from '../../../shared/forms/np-form-fields';
 
+/** Addresses listed at checkout before "See more". */
+const ADDRESSES_SHOWN = 2;
+
 @Component({
   selector: 'bb-checkout',
   imports: [
@@ -103,6 +106,16 @@ export class Checkout {
   private idempotencyKey = newIdempotencyKey();
 
   protected readonly selectedAddressId = computed(() => this.quote()?.address?.id ?? null);
+  /** The address list starts with two; "See more" shows the rest. */
+  protected readonly showAllAddresses = signal(false);
+  protected readonly shownAddresses = computed(() => {
+    const list = this.savedAddresses();
+    if (this.showAllAddresses() || list.length <= ADDRESSES_SHOWN) return list;
+    const shown = list.slice(0, ADDRESSES_SHOWN);
+    // The chosen address always stays in view (in place of the second).
+    const chosen = list.find((a) => a.id === this.selectedAddressId());
+    return chosen && !shown.includes(chosen) ? [shown[0], chosen] : shown;
+  });
   protected readonly blockingIssues = computed(() =>
     (this.quote()?.issues ?? []).filter((i) => i.code !== 'NO_ADDRESS'),
   );

@@ -151,6 +151,14 @@ h2 {
   gap: var(--bb-space-2);
 }
 
+.more-addresses {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--bb-space-3);
+  --bb-icon-size: 18px;
+}
+
 // Whole card is the click target: radio on the left, address details on the right.
 .address-option {
   display: block;

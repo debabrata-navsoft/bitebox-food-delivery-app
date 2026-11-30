@@ -318,4 +318,37 @@ describe('Checkout', () => {
     );
     expect(placeButton().disabled).toBe(false);
   });
+  it('lists two addresses with See more, and keeps the chosen one in view', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const page = fixture.componentInstance as unknown as {
+      savedAddresses: ReturnType<typeof signal<{ id: string }[]>>;
+    };
+    page.savedAddresses.set(
+      ['a1', 'a2', 'a3', 'a4'].map((id) => ({
+        id,
+        label: 'home',
+        line1: `Street ${id}`,
+        city: 'Pune',
+        recipientName: 'Asha Rao',
+        phone: '+919000000000',
+      })),
+    );
+    await fixture.whenStable();
+    const shown = () => el.querySelectorAll('.address-option').length;
+    const more = () => el.querySelector<HTMLButtonElement>('.more-addresses')!;
+    expect(shown()).toBe(2);
+    expect(more().textContent).toContain('See more (2)');
+
+    more().click();
+    await fixture.whenStable();
+    expect(shown()).toBe(4);
+    expect(more().textContent).toContain('Show less');
+
+    quoteSignal.set(quote({ address: { id: 'a4' } as CartQuote['address'] })); // chose the last one
+    more().click(); // collapse again
+    await fixture.whenStable();
+    expect(
+      Array.from(el.querySelectorAll('.address-option .address-text'), (e) => e.textContent),
+    ).toEqual([expect.stringContaining('Street a1'), expect.stringContaining('Street a4')]);
+  });
 });

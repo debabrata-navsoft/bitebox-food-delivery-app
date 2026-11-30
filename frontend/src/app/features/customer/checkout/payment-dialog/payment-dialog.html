@@ -21,13 +21,13 @@
           @if (o.brands.length) {
             <span class="brands" aria-hidden="true">
               @for (b of o.brands; track b.name) {
-                <span class="brand" [style.--brand]="b.color"
-                  >@if (b.logo) {
+                <span class="brand" [style.--brand]="b.color">
+                  @if (b.logo) {
                     <img [src]="b.logo" [alt]="b.name" loading="lazy" />
                   } @else {
                     {{ b.name }}
-                  }</span
-                >
+                  }
+                </span>
               }
             </span>
           }
