@@ -495,3 +495,16 @@ p {
     font-size: 0.78rem;
   }
 }
+
+// Who is riding where, over the live map.
+.leg {
+  display: flex;
+  align-items: center;
+  gap: var(--bb-space-2);
+  margin: 0 0 var(--bb-space-3);
+  padding: var(--bb-space-2) var(--bb-space-3);
+  border-radius: 8px;
+  background: var(--bb-success-bg);
+  color: var(--bb-success-ink);
+  font-size: 0.9rem;
+}

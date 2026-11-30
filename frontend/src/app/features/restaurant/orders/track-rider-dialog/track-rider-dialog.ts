@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Signal, computed, inject } from '@angular/core';
 import { ButtonComponent, IconComponent } from 'nexprime';
 import { RestaurantOrder } from '../../../../core/models/order-management.models';
+import { etaMinutes } from '../../../../core/services/routing.service';
 import { DistancePipe } from '../../../../shared/pipes/money.pipes';
 import { deliveryTracking } from '../../../../shared/components/tracking-map/delivery-tracking';
 import { TrackingMap } from '../../../../shared/components/tracking-map/tracking-map';
@@ -45,7 +46,7 @@ export class TrackRiderDialog {
   protected readonly route = computed(() => (this.riding() ? this.t.remaining() : null));
   /** Straight-line distance to the next stop, for when no road route is available. */
   protected readonly away = computed(() => (this.riding() ? this.t.straightLineToTarget() : null));
-  protected readonly minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
+  protected readonly minutes = etaMinutes;
 }
 
 export const openTrackRider = (dialog: BbDialog, order: Signal<RestaurantOrder | null>) =>

@@ -11,9 +11,20 @@ const order = {
   id: 'o1',
   orderNumber: 'BB-261124-TEST01',
   restaurant: 'r1',
-  restaurantSnapshot: { name: 'Olive Grove Kitchen', address: '12 Lake Road', phone: '+910000000001' },
+  restaurantSnapshot: {
+    name: 'Olive Grove Kitchen',
+    address: '12 Lake Road',
+    phone: '+910000000001',
+  },
   items: [
-    { foodItem: 'f1', name: 'Masala Dosa', quantity: 2, isVeg: true, unitPricePaise: 15000, lineTotalPaise: 30000 },
+    {
+      foodItem: 'f1',
+      name: 'Masala Dosa',
+      quantity: 2,
+      isVeg: true,
+      unitPricePaise: 15000,
+      lineTotalPaise: 30000,
+    },
   ],
   deliveryAddress: {
     recipientName: 'Tara Lane',
@@ -83,13 +94,18 @@ describe('AdminOrderDetail', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const current_step = () => el.querySelector('.journey .step.current .label')?.textContent?.trim();
+    const current_step = () =>
+      el.querySelector('.journey .step.current .label')?.textContent?.trim();
     expect(current_step()).toBe('Accepted');
 
     current = {
       ...order,
       status: 'preparing',
-      statusHistory: [...order.statusHistory, { status: 'confirmed', at: '2026-11-24T10:02:00Z' }, { status: 'preparing', at: '2026-11-24T10:05:00Z' }],
+      statusHistory: [
+        ...order.statusHistory,
+        { status: 'confirmed', at: '2026-11-24T10:02:00Z' },
+        { status: 'preparing', at: '2026-11-24T10:05:00Z' },
+      ],
     } as AdminOrder;
     events.next({ id: 'someone-else' });
     events.next({ id: 'o1' });

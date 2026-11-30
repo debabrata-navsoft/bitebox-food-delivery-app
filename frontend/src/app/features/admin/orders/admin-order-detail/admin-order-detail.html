@@ -147,6 +147,20 @@
               }
             </span>
           </header>
+          <p class="leg">
+            <np-icon name="bike" class="mat-icon" />
+            <span>
+              <strong>{{ o.rider?.name || 'The rider' }}</strong> · {{ leg() }}
+              @if (o.status !== 'arrived_at_restaurant') {
+                @if (tracking.remaining(); as r) {
+                  · {{ r.distanceMeters | distance }} by road, about
+                  <strong>{{ minutes(r.durationSeconds) }} min</strong> away
+                } @else if (tracking.straightLineToTarget(); as m) {
+                  · about {{ m | distance }} away
+                }
+              }
+            </span>
+          </p>
           <bb-tracking-map
             [restaurant]="tracking.restaurant()"
             [destination]="tracking.destination()"
@@ -155,7 +169,8 @@
             [riderAccuracy]="tracking.riderAccuracy()"
             [radiusKm]="range.km()"
             radiusAround="home"
-            [route]="tracking.plannedRoute()?.path ?? null"
+            [route]="tracking.remaining()?.path ?? tracking.plannedRoute()?.path ?? null"
+            [lineFrom]="tracking.rider() ?? tracking.restaurant()"
             [trail]="tracking.trail()"
             [label]="'Live map for order ' + o.orderNumber"
           />

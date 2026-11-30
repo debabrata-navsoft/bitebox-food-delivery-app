@@ -16,6 +16,7 @@ import {
   confirmed,
 } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { OrderStatusChip } from '../../../../shared/components/order-status-chip/order-status-chip';
+import { etaMinutes } from '../../../../core/services/routing.service';
 import { deliveryTracking } from '../../../../shared/components/tracking-map/delivery-tracking';
 import { TrackingMap } from '../../../../shared/components/tracking-map/tracking-map';
 import { VegBadge } from '../../../../shared/components/veg-badge/veg-badge';
@@ -76,6 +77,12 @@ export interface JourneyStep {
   state: 'done' | 'current' | 'todo' | 'stopped';
 }
 
+/** Where the rider is going, over the live map (picked up and on the way: to the customer). */
+const LEG: Partial<Record<AdminOrder['status'], string>> = {
+  assigned: 'Heading to the restaurant',
+  arrived_at_restaurant: 'At the restaurant',
+};
+
 /** One order on its own page: parties, live map, items and bill, payment, history and the actions. */
 @Component({
   selector: 'bb-admin-order-detail',
@@ -117,6 +124,10 @@ export class AdminOrderDetail {
   protected readonly tracking = deliveryTracking(this.order);
   protected readonly range = inject(DeliveryRangeService);
   protected readonly onTheRoad = (o: AdminOrder) => TRACKED_STATUSES.includes(o.status);
+  protected readonly leg = computed(
+    () => LEG[this.order()?.status ?? 'assigned'] ?? 'Heading to the customer',
+  );
+  protected readonly minutes = etaMinutes;
 
   /** The tracker: steps done, the current one, those to come; a cancelled or rejected order
    * ends in a red stop after the last step it reached. */
