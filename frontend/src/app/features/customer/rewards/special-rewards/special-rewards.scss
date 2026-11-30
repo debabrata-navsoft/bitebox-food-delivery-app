@@ -1,7 +1,14 @@
+@use 'breakpoints' as bp;
+
 .page {
   padding-block: var(--bb-space-5);
 }
 .perk {
+  // Phones: the grid pairs up because it holds a stat tile (styles.scss); a reward card is too
+  // wordy for half the screen, so each takes a full row (the tile then fills the last row).
+  @include bp.phone-only {
+    grid-column: 1 / -1;
+  }
   h2 {
     margin: var(--bb-space-2) 0;
   }

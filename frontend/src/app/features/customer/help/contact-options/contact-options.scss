@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 :host {
   display: block;
 }
@@ -60,5 +62,38 @@
   &.mail {
     background: var(--bb-amber-100);
     color: var(--bb-on-accent);
+  }
+}
+
+// Phones: like the office card below, the icon sits beside the title and text, and the button
+// spans the card (an easy tap target); less height per channel.
+@include bp.phone-only {
+  .option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--bb-space-1) var(--bb-space-3);
+    padding: var(--bb-space-4);
+
+    .icon {
+      grid-row: span 2;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      --bb-icon-size: 20px;
+    }
+    h3,
+    p {
+      margin: 0;
+    }
+    .bb-btn,
+    .bb-link-button {
+      grid-column: 1 / -1;
+      justify-content: center;
+      text-align: center;
+    }
+    .bb-btn {
+      margin-top: var(--bb-space-2);
+    }
   }
 }

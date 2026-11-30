@@ -18,6 +18,10 @@
 
 .info {
   padding: var(--bb-space-5);
+
+  @include bp.phone-only {
+    padding: var(--bb-space-4);
+  }
 }
 
 .facts,

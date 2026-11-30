@@ -1,6 +1,6 @@
 // The search (up to ~420px), the Filters button and the sort together on the right, the chosen
 // filters as chips on a row below (bb-filter-panel places its button and chips here).
-// Phones: the search takes the first row.
+// Phones: the search and the Filters button share the first row; the sort gets a row of its own.
 :host {
   display: flex;
   flex-wrap: wrap;
@@ -20,9 +20,9 @@ np-select {
 
 @media (max-width: 599.98px) {
   np-text-input {
-    flex-basis: 100%;
+    flex: 1 1 0; // the rest of the row beside the 44px Filters button
   }
   np-select {
-    flex: 1 1 0;
+    flex: 1 1 100%;
   }
 }

@@ -14,6 +14,10 @@
   padding-block: var(--bb-space-7);
   text-align: center;
 
+  @include bp.phone-only {
+    padding-block: var(--bb-space-5);
+  }
+
   h1 {
     margin: 0;
     color: var(--bb-on-brand); // the global heading ink would vanish on plum
@@ -58,6 +62,14 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  // Phones: the row runs to the screen edges, so a chip cut at the edge reads as "scroll for
+  // more" rather than as clipped by the page.
+  @include bp.phone-only {
+    margin-inline: calc(-1 * var(--bb-page-gutter));
+    padding-inline: var(--bb-page-gutter);
+    scroll-padding-inline: var(--bb-page-gutter);
+  }
 }
 
 .topic {
@@ -84,6 +96,12 @@
     border-color: var(--bb-brand);
     background: var(--bb-brand);
     color: var(--bb-on-brand);
+  }
+
+  @include bp.phone-only {
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    --bb-icon-size: 16px;
   }
 }
 
@@ -115,6 +133,11 @@
     &::-webkit-details-marker {
       display: none;
     }
+
+    @include bp.phone-only {
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
   }
 
   .chevron {
@@ -132,6 +155,10 @@
     margin: 0 0 var(--bb-space-3);
     color: var(--bb-ink-muted);
     line-height: 1.55;
+
+    @include bp.phone-only {
+      font-size: 0.9rem;
+    }
   }
 }
 
@@ -157,5 +184,13 @@
 
   p {
     margin: 0 0 var(--bb-space-4);
+
+    @include bp.phone-only {
+      a {
+        display: block;
+        margin-top: var(--bb-space-1);
+        font-weight: 600;
+      }
+    }
   }
 }

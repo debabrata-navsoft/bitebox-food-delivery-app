@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 .prompt {
   display: flex;
   flex-wrap: wrap;
@@ -39,6 +41,13 @@
 
   bb-review-order-row {
     flex: 1 1 280px;
+  }
+
+  // Phones: the button spans the card under the ratings.
+  @include bp.phone-only {
+    .open {
+      width: 100%;
+    }
   }
 }
 

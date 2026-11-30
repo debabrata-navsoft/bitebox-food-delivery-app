@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 :host {
   display: grid;
   gap: 6px;
@@ -25,6 +27,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+
+  // Phones: one aligned row per rating (name left, stars right) instead of ragged wrapping chips.
+  @include bp.phone-only {
+    display: grid;
+  }
 }
 
 .chip {
@@ -37,6 +44,16 @@
   background: var(--bb-surface-alt);
   border: 1px solid var(--bb-border);
   font-size: 0.8rem;
+
+  @include bp.phone-only {
+    border-radius: 8px;
+    padding: 5px 10px;
+
+    .chip-label {
+      flex: 1;
+      max-width: none;
+    }
+  }
 
   &.muted {
     opacity: 0.55;
