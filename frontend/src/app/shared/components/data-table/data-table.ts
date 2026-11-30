@@ -15,7 +15,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { pagePermission } from '../../../core/auth/admin-pages';
 import {
@@ -226,19 +226,24 @@ export class DataTable<T> {
     const columns = this.columns();
     const actions = this.actions();
     const track = this.trackBy();
-    return this.sortedItems().map((row) => ({
-      row,
-      id: track(row),
-      cells: columns.map((c) => this.cell(c, row, custom)),
-      actions: actions
+    return this.sortedItems().map((row) => {
+      const shown = actions
         .filter((a) => (a.show?.(row) ?? true) && (a.run || !a.link || this.allowed(a.link(row))))
-        .map((a) => this.action(a, row)),
-    }));
+        .map((a) => this.action(a, row));
+      return {
+        row,
+        id: track(row),
+        cells: columns.map((c) => this.cell(c, row, custom)),
+        actions: shown,
+        more: this.moreMenu(shown),
+      };
+    });
   });
 
   /** The rows' order, for previous / next on the details page a row opens (`bb-detail-nav`). */
   private readonly detailOrder = inject(DetailOrder);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   /** A link to a page this admin can't open shows as plain text (no dead ends). */
   private allowed(link: TableLink | null | undefined): TableLink | undefined {
@@ -298,6 +303,26 @@ export class DataTable<T> {
       run: a.run && (() => a.run!(row)),
       menu: a.menu?.(row),
     };
+  }
+
+  /**
+   * Phones: several row buttons (View, Edit, Suspend) become one "⋮" menu beside the card's
+   * title. Not when a button already opens its own menu.
+   */
+  private moreMenu(actions: ActionView[]): MenuItem[] | undefined {
+    if (actions.length < 2 || actions.some((a) => a.menu)) return undefined;
+    return actions.map((a) => ({
+      label: a.label,
+      icon: a.icon,
+      disabled: a.disabled,
+      command: () => (a.run ? a.run() : a.link && this.go(a.link)),
+    }));
+  }
+
+  private go(link: TableLink): void {
+    void (typeof link === 'string'
+      ? this.router.navigateByUrl(link)
+      : this.router.navigate([...link]));
   }
 
   /** A click (or Enter) on the row itself or plain text in it, not on a control inside it. */

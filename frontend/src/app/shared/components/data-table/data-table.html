@@ -171,6 +171,19 @@
                     </button>
                   }
                 }
+                <!-- Phones: one "⋮" menu instead of several buttons (hidden on wider screens). -->
+                @if (r.more) {
+                  <np-button
+                    class="more"
+                    variant="text"
+                    severity="secondary"
+                    icon="ellipsis-vertical"
+                    label=""
+                    ariaLabel="Actions"
+                    (clicked)="toggleMenu(moreMenu, $event)"
+                  />
+                  <np-menu #moreMenu class="bb-menu-compact" [popup]="true" [model]="r.more" />
+                }
               </td>
             }
           </tr>

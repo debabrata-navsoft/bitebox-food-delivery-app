@@ -50,6 +50,15 @@ td.center {
     .text {
       align-items: flex-end;
     }
+    // A value and its badges side by side ("Approved · KYC verified"), wrapping only when they
+    // don't fit, instead of one stacked line each.
+    .line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px var(--bb-space-1);
+    }
   }
 }
 
@@ -153,6 +162,32 @@ td.center {
 
 .actions > * + * {
   margin-left: 6px;
+}
+
+// Several row buttons fold into a "⋮" menu on phones (the buttons on wider screens).
+.more {
+  display: none;
+}
+@include bp.phone-only {
+  td.actions:has(> .more) {
+    > .more {
+      display: inline-block;
+    }
+    > :not(.more, np-menu) {
+      display: none;
+    }
+  }
+  // A "⋮" (np-button) is a compact square there, its dots in line with the card's right edge
+  // like the values below.
+  td.actions > np-button {
+    margin: 0 -6px 0 0;
+
+    ::ng-deep .np-button {
+      width: 32px;
+      min-width: 32px;
+      padding: 0;
+    }
+  }
 }
 
 // Row buttons: no border, a soft tinted background (red for danger), barely rounded. Icon buttons

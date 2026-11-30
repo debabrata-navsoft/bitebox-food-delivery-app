@@ -1872,6 +1872,8 @@ bb-list-toolbar + .bb-card {
 // it isn't counted.)
 $single-action: ':not(:has(> :nth-child(2):not(mat-menu, np-menu)))';
 $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
+// A card title without a photo, logo or placeholder tile (an order number, a name and email).
+$text-title: 'td:first-child:not(:has(.bb-avatar, .thumb, img))';
 
 @include bp.phone-only {
   .bb-table-scroll:has(> .bb-table) {
@@ -1941,9 +1943,9 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
         }
       }
     }
-    // Actions form a right-aligned row at the foot. A single one sits beside the title instead:
-    // always an icon (⋮); a labelled one (Refund, Reverse) unless the title has a photo or logo,
-    // whose width plus the button would squeeze the name (a restaurant and its cuisines).
+    // Actions form a right-aligned row at the foot. Beside the title instead: a single icon (⋮),
+    // the "⋮" several buttons fold into (data-table), and a single labelled one (Refund) unless
+    // the title has a photo or logo, whose width plus the button would squeeze the name.
     td.actions {
       display: flex;
       align-items: center;
@@ -1956,14 +1958,15 @@ $text-button: '.mat-mdc-button-base:not(.mat-mdc-icon-button)';
       }
     }
     td.actions#{$single-action}:not(:has(> .txt, > #{$text-button})),
-    td:first-child:not(:has(.bb-avatar, .thumb, img)) ~ td.actions#{$single-action} {
+    td.actions:has(> .more),
+    #{$text-title} ~ td.actions#{$single-action} {
       grid-area: 1 / 2;
       align-self: center;
       padding: 0;
     }
     // Beside a text title (an order number, a coupon code over its lines) it lines up with the
     // first line; beside a photo it stays centred on it.
-    td:first-child:not(:has(.bb-avatar, .thumb, img)) ~ td.actions#{$single-action} {
+    #{$text-title} ~ td.actions:is(#{$single-action}, :has(> .more)) {
       align-self: start;
     }
   }
