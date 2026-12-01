@@ -13,6 +13,7 @@ import { RiderDashboard, RiderOrder } from '../models/order-management.models';
 import { errorMessage } from '../../shared/utils/api-error';
 import { NotificationService } from './notification.service';
 import { RiderService } from './order-management.service';
+import { inBackground } from './page-loader';
 import { liveRefresh } from './poll';
 import { RiderGps } from './rider-gps.service';
 
@@ -148,7 +149,10 @@ export class RiderSession {
 
   /** Re-reads the dashboard (after a failed action); errors keep the last state. */
   refresh(): void {
-    this.rider.dashboard().subscribe({ next: (d) => this.apply(d), error: () => undefined });
+    inBackground(this.rider.dashboard()).subscribe({
+      next: (d) => this.apply(d),
+      error: () => undefined,
+    });
   }
 
   /** Sends a rider action, applies the fresh dashboard and confirms it; errors re-read it. */

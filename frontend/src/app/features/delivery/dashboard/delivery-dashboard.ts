@@ -21,6 +21,7 @@ import {
 import { DeliveryLocationService } from '../../../core/services/delivery-location.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { RiderService } from '../../../core/services/order-management.service';
+import { inBackground } from '../../../core/services/page-loader';
 import { RiderGps } from '../../../core/services/rider-gps.service';
 import { RiderSession } from '../../../core/services/rider-session.service';
 import { Point } from '../../../core/services/routing.service';
@@ -103,7 +104,7 @@ export class DeliveryDashboard {
 
   private loadStats(): void {
     if (this.statsUnavailable()) return;
-    this.rider.stats().subscribe({
+    inBackground(this.rider.stats()).subscribe({
       next: (stats) => this.stats.set(stats),
       error: (err: unknown) => {
         // 404: the Node API (no figures endpoint). Other errors: keep the last figures.
@@ -156,14 +157,14 @@ export class DeliveryDashboard {
       if (online) {
         const here = await this.geo.currentPrecise();
         this.session.apply(
-          await firstValueFrom(this.rider.goOnline(here.latitude, here.longitude)),
+          await firstValueFrom(inBackground(this.rider.goOnline(here.latitude, here.longitude))),
         );
         this.notify.success('You are online. Requests near you will appear here.');
         this.session.locationShown = true;
         this.showLocationPopup(here);
       } else {
         this.session.locationShown = false;
-        this.session.apply(await firstValueFrom(this.rider.goOffline()));
+        this.session.apply(await firstValueFrom(inBackground(this.rider.goOffline())));
       }
     } catch (err) {
       this.availabilityError.set(

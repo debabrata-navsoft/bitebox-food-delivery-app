@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
   NavigationEnd,
@@ -9,7 +9,7 @@ import {
   Router,
   RouterOutlet,
 } from '@angular/router';
-import { EMPTY, filter, map, of, switchMap, timer } from 'rxjs';
+import { EMPTY, delay, filter, map, of, startWith, switchMap, timer } from 'rxjs';
 import { PageLoader } from './core/services/page-loader';
 import { InstallPromptService } from './core/services/install-prompt.service';
 import { PushNotificationService } from './core/services/push-notification.service';
@@ -21,6 +21,8 @@ import { BrandLoader } from './shared/components/brand-loader/brand-loader';
 /** The installed BiteBox app on a phone or tablet (the same rule as the splash in index.html). */
 const PHONE_APP =
   '(display-mode: standalone) and (pointer: coarse), (display-mode: fullscreen) and (pointer: coarse)';
+/** The longest the full-screen loader covers the app in one go. */
+const BRAND_LOADER_MAX_MS = 6_000;
 
 @Component({
   imports: [RouterOutlet, AppStatus, BrandLoader],
@@ -56,9 +58,13 @@ export class App {
       : EMPTY,
     { initialValue: false },
   );
-  /** The phone app shows the BiteBox loader for slow API calls and page changes alike. */
-  protected readonly brandLoading = computed(
-    () => this.phoneApp && (this.loading() || this.changingPage()),
+  /** The phone app's BiteBox loader, for slow API calls and page changes, but never longer than
+   * BRAND_LOADER_MAX_MS at a stretch: a slow server must not trap the user behind it. */
+  protected readonly brandLoading = toSignal(
+    toObservable(computed(() => this.phoneApp && (this.loading() || this.changingPage()))).pipe(
+      switchMap((busy) => of(false).pipe(delay(busy ? BRAND_LOADER_MAX_MS : 0), startWith(busy))),
+    ),
+    { initialValue: false },
   );
   /** The website keeps the thin top bar for slow API calls. */
   protected readonly barLoading = computed(() => !this.phoneApp && this.loading());

@@ -37,11 +37,12 @@ CSRF_TRUSTED_ORIGINS = CLIENT_URLS
 X_FRAME_OPTIONS = "DENY"
 
 # Rate-limit counters shared by every API instance. Without a hosted Redis (REDIS_URL left at
-# its localhost default, e.g. on Vercel) they fall back to each instance's memory, so the
-# server still starts.
+# its localhost default) they stay in each instance's memory (base.py), so the server starts.
 if REDIS_URL and not REDIS_URL.startswith("redis://localhost"):
     CACHES = {
-        "default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+        }
     }
-else:
-    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
