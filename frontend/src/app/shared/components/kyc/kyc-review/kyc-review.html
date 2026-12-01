@@ -40,9 +40,19 @@
                 variant="text"
                 severity="secondary"
                 icon="eye"
-                label="View"
+                [label]="d.hasBack ? 'Front' : 'View'"
                 (clicked)="view(d)"
               />
+              @if (d.hasBack) {
+                <np-button
+                  size="small"
+                  variant="text"
+                  severity="secondary"
+                  icon="eye"
+                  label="Back"
+                  (clicked)="view(d, 'back')"
+                />
+              }
               @if (canReview() && d.status !== 'approved') {
                 <np-button
                   size="small"

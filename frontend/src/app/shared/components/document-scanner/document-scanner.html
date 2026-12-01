@@ -1,0 +1,69 @@
+<header class="top">
+  <div>
+    <h2 bbDialogTitle>{{ data.title }}</h2>
+    @if (data.sides.length > 1) {
+      <p class="step">{{ side() }} · step {{ step() + 1 }} of {{ data.sides.length }}</p>
+    }
+  </div>
+  <np-button
+    variant="text"
+    severity="secondary"
+    icon="x"
+    label=""
+    ariaLabel="Close the scanner"
+    (clicked)="ref.close()"
+  />
+</header>
+
+<div class="view" [style.--ratio]="ratio">
+  <video #video class="feed" [class.hidden]="preview()" playsinline muted></video>
+  @if (preview(); as src) {
+    <img class="shot" [src]="src" [alt]="side() + ' of the document, as scanned'" />
+  } @else if (error(); as message) {
+    <p class="problem" role="alert">
+      <np-icon name="camera-off" class="mat-icon" matButtonIcon />{{ message }}
+    </p>
+  } @else {
+    <div #frame class="frame" aria-hidden="true"></div>
+  }
+</div>
+
+<p class="instruction" aria-live="polite">
+  @if (preview()) {
+    Check that every word and number is sharp and readable.
+  } @else if (!error()) {
+    Place the <strong>{{ side().toLowerCase() }}</strong> inside the frame, in good light, then tap
+    the button.
+  }
+</p>
+@if (data.hint && !preview() && !error()) {
+  <p class="hint">{{ data.hint }}</p>
+}
+
+<div class="controls">
+  @if (preview()) {
+    <np-button
+      variant="outlined"
+      severity="secondary"
+      icon="rotate-ccw"
+      label="Retake"
+      (clicked)="clear()"
+    />
+    <np-button
+      severity="primary"
+      icon="check"
+      [label]="last() ? 'Use photo' : 'Next: ' + data.sides[step() + 1].toLowerCase()"
+      (clicked)="use()"
+    />
+  } @else if (error()) {
+    <np-button severity="primary" label="Choose a file instead" (clicked)="ref.close()" />
+  } @else {
+    <button
+      type="button"
+      class="shutter"
+      [disabled]="!ready()"
+      [attr.aria-label]="'Capture the ' + side().toLowerCase()"
+      (click)="capture()"
+    ></button>
+  }
+</div>

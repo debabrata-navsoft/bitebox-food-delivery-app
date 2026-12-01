@@ -903,11 +903,11 @@ The service worker only runs in **production builds** (`npm run build`, then `np
 | PATCH | `/admin/restaurants/{id}/status` | `restaurants:manage` | Approve (409 `KYC_INCOMPLETE` until verified), reject, ask for documents, suspend, reinstate |
 | POST | `/my/restaurant/resubmit` | restaurant | Send for review again after "documents needed" or a rejection |
 | GET | `/kyc` | restaurant, rider | My documents, checklist and bank account (masked) |
-| POST, DELETE | `/kyc/documents`, `/kyc/documents/{id}` | restaurant, rider | Upload (multipart `kind`, `number`, `file`; replaces the same kind) or remove one that is not approved |
-| GET | `/kyc/documents/{id}/file` | restaurant, rider | My document's file |
+| POST, DELETE | `/kyc/documents`, `/kyc/documents/{id}` | restaurant, rider | Upload (multipart `kind`, `number`, `file` and, for a card scanned front then back, `back`; replaces the same kind) or remove one that is not approved |
+| GET | `/kyc/documents/{id}/file` | restaurant, rider | My document's file (`?side=back` for a card's back) |
 | PUT | `/kyc/payout-account` | restaurant, rider | Bank account for payouts (`holderName`, `accountNumber`, `ifsc`, `bankName`) |
 | GET | `/admin/kyc/partners/{userId}` | `restaurants:manage` or `riders:manage` | A partner's documents and masked bank account |
-| PATCH, GET | `/admin/kyc/documents/{id}`, `/admin/kyc/documents/{id}/file` | `restaurants:manage` or `riders:manage` | Approve or reject (with a note the partner sees); view the file (audited) |
+| PATCH, GET | `/admin/kyc/documents/{id}`, `/admin/kyc/documents/{id}/file` | `restaurants:manage` or `riders:manage` | Approve or reject (with a note the partner sees); view the file, `?side=back` for a card's back (audited) |
 | GET, POST | `/admin/categories` | `catalog:manage` | Categories |
 | PATCH, DELETE | `/admin/categories/{id}` | `catalog:manage` | Edit / delete an unused category |
 | GET | `/admin/foods` | `restaurants:manage` | All menu items |

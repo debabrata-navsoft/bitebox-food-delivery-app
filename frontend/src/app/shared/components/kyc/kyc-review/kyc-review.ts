@@ -59,8 +59,8 @@ export class KycReview {
   protected readonly tone = DOCUMENT_TONE;
   protected readonly statusLabel = DOCUMENT_LABEL;
 
-  protected view(doc: KycDocument): void {
-    this.api.open(doc, true).catch((err: Error) => this.notify.error(err.message));
+  protected view(doc: KycDocument, side: 'front' | 'back' = 'front'): void {
+    this.api.open(doc, true, side).catch((err: Error) => this.notify.error(err.message));
   }
 
   protected approve(doc: KycDocument): void {

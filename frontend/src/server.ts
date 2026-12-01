@@ -46,7 +46,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
+  // The camera: partners scan their verification documents (shared/components/document-scanner).
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=()');
   res.setHeader('Content-Security-Policy', csp(undefined, isDev(req.headers.host)));
   next();
 });

@@ -9,6 +9,8 @@ export interface KycDocument {
   numberLast4: string | null;
   contentType: string;
   size: number;
+  /** Scanned front and back: the back is a second file (`?side=back`). */
+  hasBack?: boolean;
   status: DocumentStatus;
   reviewNote: string | null;
   uploadedAt: string;
@@ -48,6 +50,30 @@ export const NUMBER_HINTS: Record<string, string> = {
   driving_licence: 'Licence number',
   vehicle_rc: 'Registration number',
   id_proof: 'ID number',
+};
+
+/** The outline drawn on the camera: an ID card, an A4 page or a cheque. */
+export type ScanShape = 'card' | 'page' | 'cheque';
+
+/** How a document is scanned: its outline, one capture per side in order, and a tip. */
+export interface ScanSpec {
+  shape: ScanShape;
+  sides: string[];
+  hint?: string;
+}
+
+export const SCAN: Record<string, ScanSpec> = {
+  driving_licence: { shape: 'card', sides: ['Front', 'Back'] },
+  vehicle_rc: { shape: 'card', sides: ['Front', 'Back'] },
+  id_proof: {
+    shape: 'card',
+    sides: ['Front', 'Back'],
+    hint: 'For Aadhaar, use the masked Aadhaar (only the last 4 digits showing). A voter ID or passport also works.',
+  },
+  pan_card: { shape: 'card', sides: ['Front'] },
+  fssai_licence: { shape: 'page', sides: ['Page'] },
+  gst_certificate: { shape: 'page', sides: ['Page'] },
+  cancelled_cheque: { shape: 'cheque', sides: ['Front'] },
 };
 
 export const DOCUMENT_TONE: Record<DocumentStatus, string> = {

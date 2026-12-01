@@ -2029,3 +2029,18 @@ body.bb-map-full-open {
 .bb-rail-menu {
   min-width: 220px;
 }
+
+// The document scanner (shared/components/document-scanner): the whole screen on phones, where
+// the camera needs the room.
+@include bp.phone-only {
+  .bb-dialog-panel.bb-scanner-panel {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+
+    .cdk-dialog-container {
+      border-radius: 0;
+    }
+  }
+}

@@ -45,6 +45,9 @@ class KycDocument(BaseModel):
     file_name = models.CharField(max_length=80)  # apps/kyc/storage.py (local or `cld:` Cloudinary)
     content_type = models.CharField(max_length=40)
     size = models.PositiveIntegerField()
+    # The other side of a card (scanned front then back); empty for one-sided documents.
+    back_file_name = models.CharField(max_length=80, blank=True, default="")
+    back_content_type = models.CharField(max_length=40, blank=True, default="")
     status = models.CharField(
         max_length=10, choices=DocumentStatus.choices, default=DocumentStatus.PENDING
     )

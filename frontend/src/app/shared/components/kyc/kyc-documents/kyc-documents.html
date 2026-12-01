@@ -25,9 +25,18 @@
               size="small"
               variant="text"
               severity="secondary"
-              label="View"
+              [label]="d.hasBack ? 'Front' : 'View'"
               (clicked)="view(d)"
             />
+            @if (d.hasBack) {
+              <np-button
+                size="small"
+                variant="text"
+                severity="secondary"
+                label="Back"
+                (clicked)="view(d, 'back')"
+              />
+            }
           }
           @if (editing() !== row.kind) {
             <np-button
@@ -56,10 +65,39 @@
               [error]="shownError(form.number)"
             />
           }
+          @if (scan[row.kind]; as how) {
+            <div class="scan">
+              @if (scans().length) {
+                <ul class="scans" aria-label="Your scans">
+                  @for (s of scans(); track s.side) {
+                    <li>
+                      <img [src]="s.url" [alt]="s.side + ' of the ' + row.label" />
+                      <span>{{ s.side }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              <button
+                type="button"
+                class="bb-btn bb-btn--small"
+                [class.bb-btn--outlined]="scans().length"
+                (click)="startScan(row.kind, row.label)"
+              >
+                <np-icon name="scan-line" class="mat-icon" matButtonIcon />
+                {{
+                  scans().length
+                    ? 'Scan again'
+                    : how.sides.length > 1
+                      ? 'Scan front and back'
+                      : 'Scan with camera'
+                }}
+              </button>
+            </div>
+          }
           <div class="bb-field">
-            <label class="file-label" [for]="'file-' + row.kind"
-              >PDF, JPEG, PNG or WebP, up to 5 MB</label
-            >
+            <label class="file-label" [for]="'file-' + row.kind">
+              {{ scan[row.kind] ? 'Or choose a file: ' : '' }}PDF, JPEG, PNG or WebP, up to 5 MB
+            </label>
             <input
               [id]="'file-' + row.kind"
               type="file"

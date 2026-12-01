@@ -61,13 +61,19 @@ class ReviewInput(serializers.Serializer):
     note = serializers.CharField(required=False, allow_blank=True, max_length=500, default="")
 
 
-def file_response(doc: KycDocument) -> HttpResponse:
-    data = storage.read(doc.file_name)
+def file_response(doc: KycDocument, request: Request) -> HttpResponse:
+    """The document's file; `?side=back` for a card's back (404 when it has none)."""
+    back = request.query_params.get("side") == "back"
+    name, content_type = (
+        (doc.back_file_name, doc.back_content_type) if back else (doc.file_name, doc.content_type)
+    )
+    data = storage.read(name) if name else None
     if data is None:
         raise ApiError.not_found("The file is missing. Ask for it to be uploaded again.")
-    response = HttpResponse(data, content_type=doc.content_type)
-    extension = doc.file_name.rsplit(".", 1)[1]
-    response["Content-Disposition"] = f'inline; filename="{doc.kind}.{extension}"'
+    response = HttpResponse(data, content_type=content_type)
+    extension = name.rsplit(".", 1)[1]
+    suffix = "-back" if back else ""
+    response["Content-Disposition"] = f'inline; filename="{doc.kind}{suffix}.{extension}"'
     response["Cache-Control"] = "private, no-store"
     response["X-Content-Type-Options"] = "nosniff"
     return response
@@ -98,6 +104,7 @@ class MyDocumentsView(APIView):
                     "kind": {"type": "string"},
                     "number": {"type": "string"},
                     "file": {"type": "string", "format": "binary"},
+                    "back": {"type": "string", "format": "binary"},
                 },
             }
         },
@@ -110,7 +117,14 @@ class MyDocumentsView(APIView):
             raise ApiError.bad_request(
                 "Choose a file", [{"field": "file", "message": "Choose a file"}]
             )
-        doc = services.upload(current_user(request), data["kind"], upload.read(), data["number"])
+        back = request.FILES.get("back")
+        doc = services.upload(
+            current_user(request),
+            data["kind"],
+            upload.read(),
+            data["number"],
+            back.read() if back else None,
+        )
         return ok(
             {"document": services.document_json(doc)}, message="Document uploaded", status=201
         )
@@ -132,7 +146,7 @@ class MyDocumentFileView(APIView):
         tags=["KYC"], responses={(200, "application/octet-stream"): bytes, **errors(401, 403, 404)}
     )
     def get(self, request: Request, id: str) -> HttpResponse:
-        return file_response(services.own_document(current_user(request), parse_id(id)))
+        return file_response(services.own_document(current_user(request), parse_id(id)), request)
 
 
 class MyPayoutAccountView(APIView):
@@ -212,4 +226,4 @@ class AdminDocumentFileView(APIView):
     def get(self, request: Request, id: str) -> HttpResponse:
         doc = services.document_for_admin(parse_id(id))
         _reviewable(current_user(request), doc.user)
-        return file_response(doc)
+        return file_response(doc, request)

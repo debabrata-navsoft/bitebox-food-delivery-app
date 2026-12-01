@@ -86,6 +86,7 @@ def document_json(doc: KycDocument) -> dict[str, Any]:
         "number_last4": doc.number_last4 or None,
         "content_type": doc.content_type,
         "size": doc.size,
+        "has_back": bool(doc.back_file_name),
         "status": doc.status,
         "review_note": doc.review_note or None,
         "uploaded_at": doc.updated_at,
@@ -201,7 +202,21 @@ def reverify(user_id: Any, kinds: Iterable[str]) -> list[str]:
 # --- partner --------------------------------------------------------------------------------------
 
 
-def upload(user: User, kind: str, data: bytes, number: str) -> KycDocument:
+def _delete_files_after_commit(doc: KycDocument) -> None:
+    """Removes the document's stored files (front and back) once the change is saved."""
+    files = [name for name in (doc.file_name, doc.back_file_name) if name]
+
+    def run() -> None:
+        for name in files:
+            storage.delete(name)
+
+    transaction.on_commit(run)
+
+
+def upload(
+    user: User, kind: str, data: bytes, number: str, back: bytes | None = None
+) -> KycDocument:
+    """Adds or replaces a document; `back` is a card's other side (scanned front then back)."""
     if kind not in KINDS_FOR.get(user.role, ()):
         raise ApiError.bad_request("This document is not needed for your account")
     number = number.strip().upper()
@@ -209,18 +224,23 @@ def upload(user: User, kind: str, data: bytes, number: str) -> KycDocument:
     if rule and not rule[0].match(number):
         raise ApiError.bad_request(rule[1], [{"field": "number", "message": rule[1]}])
     name, content_type = storage.save(data)
+    try:
+        back_name, back_type = storage.save(back) if back else ("", "")
+    except ApiError:
+        storage.delete(name)
+        raise
     with transaction.atomic():
         old = KycDocument.objects.select_for_update().filter(user=user, kind=kind).first()
+        if old:  # the replaced files go once this is saved (names are read now)
+            _delete_files_after_commit(old)
         doc = old or KycDocument(user=user, kind=kind)
-        previous_file = old.file_name if old else None
         doc.file_name, doc.content_type, doc.size = name, content_type, len(data)
+        doc.back_file_name, doc.back_content_type = back_name, back_type
         doc.number_encrypted = crypto.encrypt(number) if number else ""
         doc.number_last4 = crypto.last4(number) if number else ""
         doc.status, doc.review_note = DocumentStatus.PENDING, ""
         doc.reviewed_at = doc.reviewed_by = None
         doc.save()
-    if previous_file:
-        transaction.on_commit(lambda: storage.delete(previous_file))
     return doc
 
 
@@ -231,7 +251,7 @@ def remove(user: User, doc_id: uuid.UUID) -> None:
             "Approved documents cannot be removed. Upload a new one to replace it."
         )
     doc.delete()
-    transaction.on_commit(lambda: storage.delete(doc.file_name))
+    _delete_files_after_commit(doc)
 
 
 def set_payout_account(user: User, data: dict[str, Any]) -> PayoutAccount:

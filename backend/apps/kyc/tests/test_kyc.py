@@ -217,3 +217,33 @@ def test_weekly_hours_decide_when_the_restaurant_is_open(kitchen: Restaurant) ->
     assert is_open_now(r, at(21, (23, 30)))  # Saturday night
     assert is_open_now(r, at(22, (1, 30)))  # Sunday, still Saturday's late slot
     assert not is_open_now(r, at(22, (12, 0)))  # Sunday closed
+
+
+def test_a_card_keeps_its_front_and_back_together() -> None:
+    rider = client_of(user(Role.DELIVERY))
+    back_pdf = PDF.replace(b"1.4", b"1.7")
+
+    def send(back: bytes | None) -> Any:
+        files = {"kind": "id_proof", "number": "ABC1234567", "file": io.BytesIO(PDF)}
+        if back is not None:
+            files["back"] = io.BytesIO(back)
+        return rider.post("/api/v1/kyc/documents", files, format="multipart")
+
+    res = send(back_pdf)
+    assert res.status_code == 201, res.json()
+    doc = res.json()["data"]["document"]
+    assert doc["hasBack"] is True
+    url = f"/api/v1/kyc/documents/{doc['id']}/file"
+    assert rider.get(url).content == PDF
+    back = rider.get(f"{url}?side=back")
+    assert back.content == back_pdf
+    assert back["Content-Disposition"] == 'inline; filename="id_proof-back.pdf"'
+    ops = client_of(user(Role.OPERATIONS_ADMIN))
+    assert ops.get(f"/api/v1/admin/kyc/documents/{doc['id']}/file?side=back").status_code == 200
+
+    # Uploading again without a back drops the old one; a bad back keeps nothing new.
+    one_sided = send(None).json()["data"]["document"]
+    assert one_sided["hasBack"] is False
+    assert rider.get(f"/api/v1/kyc/documents/{one_sided['id']}/file?side=back").status_code == 404
+    assert send(b"not a document").status_code == 415
+    assert KycDocument.objects.get().back_file_name == ""

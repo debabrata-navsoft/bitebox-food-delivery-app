@@ -72,3 +72,34 @@
   display: flex;
   gap: var(--bb-space-2);
 }
+
+// The camera scans waiting to be uploaded: a thumbnail per side.
+.scan {
+  display: grid;
+  justify-items: start;
+  gap: var(--bb-space-2);
+}
+
+.scans {
+  display: flex;
+  gap: var(--bb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    font-size: 0.75rem;
+    color: var(--bb-ink-muted);
+  }
+
+  img {
+    width: 120px;
+    height: 76px;
+    object-fit: cover;
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius-sm);
+  }
+}
