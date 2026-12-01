@@ -13,7 +13,8 @@ import { Permission, USER_STATUS_META, User, UserStatus } from '../../../core/mo
 export type AccountKind = 'customers' | 'restaurants' | 'riders' | 'admins';
 
 export interface AccountStatusData {
-  user: User;
+  /** Whose account: a full user, or a list row with these fields. */
+  user: Pick<User, 'name' | 'status'> & { statusReason?: string | null };
   kind: AccountKind;
   /** Sends the change (the dialog shows the API's errors). */
   save: (status: UserStatus, reason: string) => Observable<User>;
