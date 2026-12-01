@@ -11,7 +11,6 @@ A view adds detail by setting, before it returns:
 """
 
 import functools
-import ipaddress
 import logging
 from collections.abc import Callable
 from datetime import datetime
@@ -24,20 +23,13 @@ from rest_framework.response import Response
 
 from apps.rbac.roles import ADMIN_ROLE_VALUES
 from common.filters import Facet, apply_facets, with_facets
+from common.http import client_ip
 from common.pagination import Page, paginate
 
 from .labels import label_of, labels_for
 from .models import AccountType, AuditLog
 
 logger = logging.getLogger("bitebox.audit")
-
-
-def _ip(request: Request) -> str | None:
-    value = request.META.get("REMOTE_ADDR", "")
-    try:
-        return str(ipaddress.ip_address(value))
-    except ValueError:
-        return None
 
 
 def account_type_of(role: str | None) -> str:
@@ -146,7 +138,7 @@ def audited(
                     resource_type,
                     resource_id,
                     describe(request),
-                    _ip(request),
+                    client_ip(request),
                     changes=getattr(request, "audit_changes", None),
                     reason=getattr(request, "audit_reason", None),
                     account_type=getattr(request, "audit_account_type", None),
