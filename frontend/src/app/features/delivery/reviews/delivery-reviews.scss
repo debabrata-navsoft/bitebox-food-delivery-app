@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 .summary {
   margin-bottom: var(--bb-space-4);
 
@@ -17,26 +19,42 @@
   margin: var(--bb-space-3) var(--bb-space-4);
 }
 
+// Each rating: the review on the left; its order number and Report on the right, centred. On a
+// phone they become a footer row under the review.
 .rows {
   list-style: none;
   margin: 0;
   padding: 0;
 
   li {
-    padding: var(--bb-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--bb-space-4);
+    padding: var(--bb-space-3) var(--bb-space-4);
+
+    @include bp.phone-only {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--bb-space-2);
+    }
   }
 
   li + li {
     border-top: 1px solid var(--bb-border);
   }
+
+  bb-review-card {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
-// Order number on the left, Report on the right: one tidy footer row on every screen size.
 .actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--bb-space-2);
+  gap: var(--bb-space-3);
+  flex-shrink: 0;
   font-size: 0.85rem;
 }
 
@@ -47,4 +65,9 @@
   white-space: nowrap;
   color: var(--bb-ink-muted);
   font-size: 0.8rem;
+}
+
+// Lines up with the Report button's text (the button has its own padding).
+.reported {
+  padding-inline: var(--bb-space-3);
 }

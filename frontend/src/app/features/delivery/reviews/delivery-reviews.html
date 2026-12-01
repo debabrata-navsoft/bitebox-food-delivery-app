@@ -48,23 +48,22 @@
     <ul class="rows" [class.bb-dim]="list.loading()">
       @for (r of list.data()!.items; track r.id) {
         <li>
-          <bb-review-card [review]="r">
-            <div class="actions">
-              <span class="order-no">Order {{ r.orderNumber }}</span>
-              @if (r.reportedByYou) {
-                <span class="bb-muted">Reported</span>
-              } @else {
-                <np-button
-                  variant="text"
-                  severity="secondary"
-                  icon="flag"
-                  label="Report"
-                  [ariaLabel]="'Report rating from ' + r.authorName"
-                  (clicked)="report(r)"
-                />
-              }
-            </div>
-          </bb-review-card>
+          <bb-review-card [review]="r" />
+          <div class="actions">
+            <span class="order-no">Order {{ r.orderNumber }}</span>
+            @if (r.reportedByYou) {
+              <span class="bb-muted reported">Reported</span>
+            } @else {
+              <np-button
+                variant="text"
+                severity="secondary"
+                icon="flag"
+                label="Report"
+                [ariaLabel]="'Report rating from ' + r.authorName"
+                (clicked)="report(r)"
+              />
+            }
+          </div>
         </li>
       }
     </ul>
