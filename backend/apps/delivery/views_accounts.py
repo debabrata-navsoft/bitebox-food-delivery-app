@@ -16,11 +16,8 @@ from rest_framework.views import APIView
 from apps.accounts.authentication import current_user
 from apps.accounts.models import USER_STATUS_VALUES
 from apps.accounts.serializers import (
-    PHONE_MESSAGE,
     JoinedListQuery,
     MemberUpdateInput,
-    NameField,
-    PhoneField,
     ReasonInput,
     clean_reason,
     day_field,
@@ -71,23 +68,6 @@ class RiderAccountListQuery(FacetQuery, JoinedListQuery):
     sort = optional_choice(SORT_VALUES)
 
 
-class EmergencyContactInput(serializers.Serializer):
-    name = NameField()
-    phone = PhoneField(
-        required=True,
-        allow_blank=False,
-        allow_null=False,
-        error_messages=dict.fromkeys(("required", "null", "blank"), PHONE_MESSAGE),
-    )
-    relation = serializers.CharField(
-        max_length=40,
-        required=False,
-        allow_blank=True,
-        allow_null=True,
-        error_messages={"max_length": "Relation must be at most 40 characters"},
-    )
-
-
 class RiderAccountInput(MemberUpdateInput, RiderDetailsInput, VehicleInput):
     """
     PATCH /admin/delivery-partner-accounts/:id, every field optional: the member edit's user
@@ -95,7 +75,6 @@ class RiderAccountInput(MemberUpdateInput, RiderDetailsInput, VehicleInput):
     the zone (null or "" clears it). Email, phone, password, status and role are dropped.
     """
 
-    emergency_contact = EmergencyContactInput(required=False, allow_null=True)
     zone = serializers.CharField(
         max_length=60,
         required=False,

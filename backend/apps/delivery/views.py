@@ -14,7 +14,14 @@ from rest_framework.views import APIView
 from apps.accounts.admin_services import STATUS_MESSAGES
 from apps.accounts.authentication import current_user
 from apps.accounts.models import UserStatus
-from apps.accounts.serializers import JoinedListQuery, StatusInput, user_json
+from apps.accounts.serializers import (
+    PHONE_MESSAGE,
+    JoinedListQuery,
+    NameField,
+    PhoneField,
+    StatusInput,
+    user_json,
+)
 from apps.audit.services import audited, note
 from apps.dispatch import services as dispatch
 from apps.finance import reports
@@ -309,8 +316,28 @@ class AdminVerificationInput(serializers.Serializer):
     reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
+class EmergencyContactInput(serializers.Serializer):
+    name = NameField()
+    phone = PhoneField(
+        required=True,
+        allow_blank=False,
+        allow_null=False,
+        error_messages=dict.fromkeys(("required", "null", "blank"), PHONE_MESSAGE),
+    )
+    relation = serializers.CharField(
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        error_messages={"max_length": "Relation must be at most 40 characters"},
+    )
+
+
 class RiderDetailsInput(serializers.Serializer):
+    """The rider's home address, and optionally the emergency contact (null removes it)."""
+
     address = RestaurantAddressInput()
+    emergency_contact = EmergencyContactInput(required=False, allow_null=True)
 
 
 class AdminRiderStatusInput(StatusInput):
@@ -431,9 +458,9 @@ class RiderDetailsView(APIView):
         responses={200: RESULT, **errors(401, 403, 422)},
     )
     def patch(self, request: Request) -> Response:
-        address = validated(RiderDetailsInput, request.data)["address"]
+        data = validated(RiderDetailsInput, request.data)
         return ok(
-            {"profile": services.update_details(current_user(request), address)},
+            {"profile": services.update_details(current_user(request), data)},
             message="Details saved",
         )
 

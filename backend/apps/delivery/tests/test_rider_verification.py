@@ -166,3 +166,28 @@ def test_rider_detail_and_permissions() -> None:
         .status_code
         == 422
     )
+
+
+def test_riders_save_their_own_emergency_contact() -> None:
+    rider = client_of(user(Role.DELIVERY))
+
+    def save(contact: Any) -> Any:
+        return rider.patch(
+            "/api/v1/delivery/me/details",
+            {"address": ADDRESS, "emergencyContact": contact},
+            format="json",
+        )
+
+    saved = save({"name": "Asha Fernwood", "phone": "9000000531", "relation": " Sister "})
+    assert saved.status_code == 200, saved.json()
+    assert saved.json()["data"]["profile"]["emergencyContact"] == {
+        "name": "Asha Fernwood",
+        "phone": "9000000531",
+        "relation": "Sister",
+    }
+    assert save({"name": "Asha Fernwood"}).status_code == 422  # a contact needs a phone
+    # Saving only the address keeps the contact; null removes it.
+    rider.patch("/api/v1/delivery/me/details", {"address": ADDRESS}, format="json")
+    me = rider.get("/api/v1/delivery/me").json()["data"]["profile"]
+    assert me["emergencyContact"]["name"] == "Asha Fernwood"
+    assert save(None).json()["data"]["profile"]["emergencyContact"] is None

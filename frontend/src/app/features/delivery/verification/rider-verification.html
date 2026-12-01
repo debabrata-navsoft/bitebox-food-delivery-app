@@ -38,7 +38,15 @@
         autocomplete="address-line1"
         [error]="shownError(form.line1)"
       />
-      <np-text-input [formField]="form.area" label="Area (optional)" autocomplete="address-line2" />
+      <div class="bb-form-row">
+        <np-text-input
+          [formField]="form.line2"
+          label="Flat, floor (optional)"
+          autocomplete="address-line2"
+          [error]="shownError(form.line2)"
+        />
+        <np-text-input [formField]="form.area" label="Area (optional)" />
+      </div>
       <div class="bb-form-row">
         <np-text-input
           [formField]="form.city"
@@ -60,9 +68,33 @@
         autocomplete="postal-code"
         [error]="shownError(form.postalCode)"
       />
+
+      <header class="contact-head">
+        <h3>Emergency contact</h3>
+        <p class="bb-muted">Someone BiteBox can call if something happens on a delivery.</p>
+      </header>
+      <div class="bb-form-row">
+        <np-text-input
+          [formField]="form.contact.name"
+          label="Name"
+          autocomplete="off"
+          [error]="shownError(form.contact.name)"
+        />
+        <np-text-input
+          [formField]="form.contact.relation"
+          label="Relation (optional)"
+          [error]="shownError(form.contact.relation)"
+        />
+      </div>
+      <bb-phone-input
+        [formField]="form.contact.phone"
+        label="Phone"
+        [error]="shownError(form.contact.phone)"
+      />
+      <p class="bb-muted note">Leave the name and phone empty to remove the contact.</p>
       <div>
         <button type="submit" class="bb-btn" [disabled]="form().submitting() || !form().dirty()">
-          {{ form().submitting() ? 'Saving…' : 'Save address' }}
+          {{ form().submitting() ? 'Saving…' : 'Save details' }}
         </button>
       </div>
     </form>

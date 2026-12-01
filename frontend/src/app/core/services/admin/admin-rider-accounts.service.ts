@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { ApiResponse, Paginated } from '../../models/api.models';
 import { VehicleType } from '../../models/checkout.models';
 import {
+  EmergencyContact,
   RiderAddress,
   RiderProfile,
   RiderVerificationStatus,
@@ -14,12 +15,6 @@ import { toParams } from '../../../shared/utils/http-params';
 import { Faceted, ListQuery } from '../../../shared/list/filtered-list';
 import { KycState } from './admin-restaurant-accounts.service';
 import { refreshesReviews } from './review-changes';
-
-export interface EmergencyContact {
-  name: string;
-  phone: string;
-  relation?: string | null;
-}
 
 export interface RiderAccountRow {
   id: string;
@@ -45,7 +40,7 @@ export interface RiderAccountRow {
 /** GET /admin/delivery-partner-accounts/:id */
 export interface RiderAccount {
   user: User;
-  rider: RiderProfile & { emergencyContact: EmergencyContact | null; zone: string | null };
+  rider: RiderProfile & { zone: string | null };
   stats: {
     deliveries: number;
     cancelled: number;

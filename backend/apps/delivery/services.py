@@ -147,6 +147,7 @@ def profile_json(profile: DeliveryPartner) -> dict[str, Any]:
         "completed_deliveries": profile.completed_deliveries,
         "rating": rating_json(profile),
         "address": profile.address,
+        "emergency_contact": contact_json(profile.emergency_contact),
         "verification": {
             "status": profile.verification_status,
             "reason": profile.verification_reason or None,
@@ -423,10 +424,26 @@ def admin_set_status(
 # --- verification ---------------------------------------------------------------------------------
 
 
-def update_details(user: User, address: dict[str, Any]) -> dict[str, Any]:
+def contact_json(value: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The stored emergency contact: {name, phone, relation} (relation null when not given)."""
+    if not value:
+        return None
+    return {
+        "name": value["name"],
+        "phone": value["phone"],
+        "relation": (value.get("relation") or "").strip() or None,
+    }
+
+
+def update_details(user: User, data: dict[str, Any]) -> dict[str, Any]:
+    """The rider's own address, and the emergency contact when sent (null removes it)."""
     profile = get_or_create_profile(user)
-    profile.address = address
-    profile.save(update_fields=["address", "updated_at"])
+    profile.address = data["address"]
+    fields = ["address", "updated_at"]
+    if "emergency_contact" in data:
+        profile.emergency_contact = contact_json(data["emergency_contact"])
+        fields.append("emergency_contact")
+    profile.save(update_fields=fields)
     return profile_json(profile)
 
 

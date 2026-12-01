@@ -1,5 +1,6 @@
 import {
   SchemaPath,
+  SchemaPathTree,
   email,
   max,
   maxLength,
@@ -81,6 +82,35 @@ export function phoneRules(
       : undefined,
   );
 }
+
+/** An emergency contact's form fields (all text; empty name and phone means "no contact"). */
+export interface ContactFields {
+  name: string;
+  phone: string;
+  relation: string;
+}
+
+/** A valid phone, the relation at most 40 characters, and a name and phone together or neither. */
+export function contactRules(p: SchemaPathTree<ContactFields>): void {
+  phoneRules(p.phone, { optional: true });
+  validate(p.phone, ({ value, valueOf }) =>
+    valueOf(p.name).trim() && !value()
+      ? { kind: 'required', message: 'Add the contact’s phone number' }
+      : undefined,
+  );
+  validate(p.name, ({ value, valueOf }) =>
+    valueOf(p.phone) && !value().trim()
+      ? { kind: 'required', message: 'Add the contact’s name' }
+      : undefined,
+  );
+  maxLength(p.relation, 40, { message: 'At most 40 characters' });
+}
+
+/** What the API takes for the contact: null removes it. */
+export const contactPayload = (c: ContactFields) =>
+  c.name.trim() || c.phone
+    ? { name: c.name.trim(), phone: c.phone, relation: c.relation.trim() || null }
+    : null;
 
 export function numberRange(
   path: SchemaPath<number | null>,

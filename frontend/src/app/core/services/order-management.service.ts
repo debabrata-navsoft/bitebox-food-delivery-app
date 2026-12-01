@@ -10,6 +10,7 @@ import {
   AdminOrderList,
   AdminRider,
   AdminRiderDetail,
+  EmergencyContact,
   RestaurantAction,
   RestaurantActiveOrders,
   RestaurantOrder,
@@ -87,10 +88,16 @@ export class RiderService {
       .pipe(map((r) => r.data.profile));
   }
 
-  /** The home address, needed for verification. */
-  saveDetails(address: RiderAddress): Observable<RiderProfile> {
+  /** The home address (needed for verification), and the emergency contact (null removes it). */
+  saveDetails(
+    address: RiderAddress,
+    emergencyContact: EmergencyContact | null,
+  ): Observable<RiderProfile> {
     return this.http
-      .patch<ApiResponse<{ profile: RiderProfile }>>(`${this.url}/me/details`, { address })
+      .patch<ApiResponse<{ profile: RiderProfile }>>(`${this.url}/me/details`, {
+        address,
+        emergencyContact,
+      })
       .pipe(map((r) => r.data.profile));
   }
 

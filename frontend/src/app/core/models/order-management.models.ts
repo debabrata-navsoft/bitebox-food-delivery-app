@@ -103,6 +103,12 @@ export interface RiderAddress {
   postalCode: string;
 }
 
+export interface EmergencyContact {
+  name: string;
+  phone: string;
+  relation?: string | null;
+}
+
 export interface RiderProfile {
   id: string;
   vehicleType?: VehicleType;
@@ -112,6 +118,7 @@ export interface RiderProfile {
   completedDeliveries: number;
   rating?: RatingSummary;
   address?: RiderAddress | null;
+  emergencyContact?: EmergencyContact | null;
   verification?: {
     status: RiderVerificationStatus;
     reason: string | null;

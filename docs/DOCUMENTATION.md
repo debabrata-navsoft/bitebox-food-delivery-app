@@ -984,7 +984,7 @@ Customer screens: `/offers` (signed-in customers, filter by kind), the offer rib
 | GET | `/delivery/me` | rider | Profile, current offer, active delivery |
 | PUT | `/delivery/me/vehicle` | rider | Vehicle (needed before going online) |
 | PATCH | `/delivery/me/availability` | rider | Online (with location) / offline; online needs verification |
-| PATCH | `/delivery/me/details` | rider | Home address (`address.line1`, `area`, `city`, `state`, `postalCode`) |
+| PATCH | `/delivery/me/details` | rider | Home address (`address.line1`, `area`, `city`, `state`, `postalCode`) and, optionally, `emergencyContact` (`name`, `phone`, `relation`; null removes it) |
 | POST | `/delivery/me/resubmit` | rider | Send for review again after "documents needed" or a rejection |
 | PUT | `/delivery/me/location` | rider, rate limited | Report position |
 | POST | `/delivery/offers/{id}/accept`, `/decline` | rider | Answer an offer |

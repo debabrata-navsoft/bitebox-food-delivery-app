@@ -11,14 +11,7 @@ import {
 } from '@angular/core';
 import { DetailNav } from '../../../../shared/components/detail-nav/detail-nav';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  FormRoot,
-  TreeValidationResult,
-  form,
-  maxLength,
-  pattern,
-  validate,
-} from '@angular/forms/signals';
+import { FormRoot, TreeValidationResult, form, maxLength, pattern } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from 'nexprime';
 import { firstValueFrom } from 'rxjs';
@@ -36,7 +29,8 @@ import { birthDateRange, fromIsoDay, isoDay } from '../../../../shared/utils/dat
 import { serverErrors, shownError } from '../../../../shared/forms/form-errors';
 import {
   POSTAL_CODE_PATTERN,
-  phoneRules,
+  contactPayload,
+  contactRules,
   requiredText,
 } from '../../../../shared/validators/form-rules';
 import { NP_FORM_FIELDS } from '../../../../shared/forms/np-form-fields';
@@ -92,11 +86,7 @@ function changes(
     };
   }
   if (!same(after.emergencyContact, before.emergencyContact)) {
-    const e = after.emergencyContact;
-    patch.emergencyContact =
-      e.name.trim() || e.phone
-        ? { name: e.name.trim(), phone: e.phone, relation: e.relation.trim() || null }
-        : null;
+    patch.emergencyContact = contactPayload(after.emergencyContact);
   }
   if (after.vehicleType && after.vehicleType !== before.vehicleType)
     patch.vehicleType = after.vehicleType;
@@ -162,19 +152,7 @@ export class RiderAccountEdit {
       requiredText(p.address.city, 'City', { max: 80 });
       requiredText(p.address.state, 'State', { max: 80 });
       pattern(p.address.postalCode, POSTAL_CODE_PATTERN, { message: 'Enter a valid PIN code' });
-      phoneRules(p.emergencyContact.phone, { optional: true });
-      // A contact needs both a name and a phone (or neither, to remove it).
-      validate(p.emergencyContact.phone, ({ value, valueOf }) =>
-        valueOf(p.emergencyContact.name).trim() && !value()
-          ? { kind: 'required', message: 'Add the contact’s phone number' }
-          : undefined,
-      );
-      validate(p.emergencyContact.name, ({ value, valueOf }) =>
-        valueOf(p.emergencyContact.phone) && !value().trim()
-          ? { kind: 'required', message: 'Add the contact’s name' }
-          : undefined,
-      );
-      maxLength(p.emergencyContact.relation, 40, { message: 'At most 40 characters' });
+      contactRules(p.emergencyContact);
       maxLength(p.vehicleNumber, 20, { message: 'At most 20 characters' });
       maxLength(p.zone, 60, { message: 'At most 60 characters' });
     },

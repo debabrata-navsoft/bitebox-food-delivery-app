@@ -20,3 +20,26 @@
   display: block;
   margin-top: 4px;
 }
+
+// The emergency contact sits under the address, in the same form: a divider, its title and
+// hint kept together, and room between the note and the save button.
+.contact-head {
+  padding-top: var(--bb-space-4);
+  margin-bottom: var(--bb-space-2);
+  border-top: 1px solid var(--bb-border);
+
+  h3 {
+    margin: 0 0 2px;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+.note {
+  margin: 0 0 var(--bb-space-3);
+  font-size: 0.8rem;
+}

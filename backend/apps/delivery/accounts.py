@@ -199,12 +199,8 @@ def get(user_id: uuid.UUID) -> User:
 
 
 def rider_out(profile: DeliveryPartner) -> dict[str, Any]:
-    """The admin rider profile (GET /admin/delivery-partners/:id `profile`) + contact and zone."""
-    return {
-        **services.profile_json(profile),
-        "emergency_contact": _contact(profile.emergency_contact),
-        "zone": profile.zone or None,
-    }
+    """The admin rider profile (GET /admin/delivery-partners/:id `profile`) + the zone."""
+    return {**services.profile_json(profile), "zone": profile.zone or None}
 
 
 def _stats(user: User, profile: DeliveryPartner) -> dict[str, Any]:
@@ -246,17 +242,6 @@ def _address_changes(before: dict[str, Any] | None, after: dict[str, Any]) -> Ch
     }
 
 
-def _contact(value: dict[str, Any] | None) -> dict[str, Any] | None:
-    """The stored emergency contact: {name, phone, relation} (relation null when not given)."""
-    if not value:
-        return None
-    return {
-        "name": value["name"],
-        "phone": value["phone"],
-        "relation": (value.get("relation") or "").strip() or None,
-    }
-
-
 def update(user: User, data: dict[str, Any]) -> Changes:
     """
     What an admin may correct about a rider: name, gender, date of birth, photo (the member edit's
@@ -280,7 +265,10 @@ def update(user: User, data: dict[str, Any]) -> Changes:
 
         fields: dict[str, Any] = {}
         if "emergency_contact" in data:
-            before, after = _contact(profile.emergency_contact), _contact(data["emergency_contact"])
+            before, after = (
+                services.contact_json(profile.emergency_contact),
+                services.contact_json(data["emergency_contact"]),
+            )
             if before != after:
                 fields["emergency_contact"] = after
                 changes["emergencyContact"] = change(before, after)
