@@ -37,7 +37,12 @@
         </button>
       }
     </div>
-    <bb-image-upload [(url)]="imageUrl" label="Add a category photo" aspectRatio="1 / 1" />
+    <bb-image-upload
+      [(url)]="imageUrl"
+      endpoint="category-images"
+      label="Add a category photo"
+      aspectRatio="1 / 1"
+    />
     <p class="hint">
       A square photo of the food looks best on the home page. Without one, the icon is shown.
     </p>

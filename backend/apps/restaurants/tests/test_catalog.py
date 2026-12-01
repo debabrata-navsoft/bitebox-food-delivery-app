@@ -615,7 +615,7 @@ class FakeCloud:
     def __init__(self, fail: bool = False) -> None:
         self.fail, self.sent = fail, []
 
-    def save(self, data: bytes, extension: str) -> str:
+    def save(self, data: bytes, extension: str, folder: str) -> str:
         if self.fail:
             raise OSError("network down")
         self.sent.append(len(data))

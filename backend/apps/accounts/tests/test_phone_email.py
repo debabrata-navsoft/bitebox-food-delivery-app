@@ -204,7 +204,7 @@ def test_a_new_link_replaces_the_old_one_and_links_expire(
 
 def test_profile_photo_must_be_one_of_our_uploads(api: APIClient) -> None:
     class Keep:
-        def save(self, data: bytes, extension: str) -> str:
+        def save(self, data: bytes, extension: str, folder: str) -> str:
             return f"{settings.PUBLIC_BASE_URL}/uploads/images/{uuid.uuid4()}.png"
 
     client, _ = signed_up(api)

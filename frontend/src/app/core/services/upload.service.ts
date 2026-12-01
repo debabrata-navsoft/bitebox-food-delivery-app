@@ -7,7 +7,8 @@ import { ApiResponse } from '../models/api.models';
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
-export type UploadEndpoint = 'images' | 'review-images' | 'avatars';
+export type UploadEndpoint =
+  'images' | 'menu-images' | 'category-images' | 'review-images' | 'avatars';
 
 @Injectable({ providedIn: 'root' })
 export class UploadService {

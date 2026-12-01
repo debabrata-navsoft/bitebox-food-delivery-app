@@ -41,6 +41,7 @@ def _image_from(request: Request) -> bytes:
 class _ImageUpload(APIView):
     parser_classes = [MultiPartParser]
     noun = "Image"
+    folder = "restaurant-image"  # Cloudinary sub-folder under CLOUDINARY_FOLDER
 
     @extend_schema(
         tags=["Uploads"],
@@ -53,12 +54,13 @@ class _ImageUpload(APIView):
         responses={201: UPLOADED, **errors(400, 401, 403, 413, 415, 429, 503)},
     )
     def post(self, request: Request) -> Response:
-        return ok(save_image(_image_from(request)), message=f"{self.noun} uploaded", status=201)
+        data = save_image(_image_from(request), self.folder)
+        return ok(data, message=f"{self.noun} uploaded", status=201)
 
 
 class ImageUploadView(_ImageUpload):
-    # Restaurant partners, or admins who edit restaurants' photos or category images (a role check
-    # alone left out every staff admin).
+    """Restaurant photos (cover, gallery): partners, or admins who edit restaurants."""
+
     permission_classes = [
         role_required(Role.RESTAURANT)
         | permission_required(Permission.RESTAURANTS_EDIT, Permission.CATALOG_MANAGE)
@@ -68,10 +70,25 @@ class ImageUploadView(_ImageUpload):
     ]
 
 
+class MenuImageUploadView(ImageUploadView):
+    """A dish's photo (same people as restaurant photos)."""
+
+    folder = "menu-image"
+
+
+class CategoryImageUploadView(_ImageUpload):
+    """A food category's photo (catalogue admins)."""
+
+    permission_classes = [permission_required(Permission.CATALOG_MANAGE)]
+    throttle_classes = ImageUploadView.throttle_classes
+    folder = "category-image"
+
+
 class ReviewImageUploadView(_ImageUpload):
     permission_classes = [role_required(Role.CUSTOMER)]
     throttle_classes = [PhotoLimit]
     noun = "Photo"
+    folder = "review-image"
 
 
 @extend_schema(exclude=True)
@@ -97,3 +114,4 @@ class AvatarUploadView(_ImageUpload):
     permission_classes = [IsSignedIn]
     throttle_classes = [PhotoLimit]
     noun = "Photo"
+    folder = "user-profile-image"

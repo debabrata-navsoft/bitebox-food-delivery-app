@@ -49,7 +49,12 @@
       </div>
     </div>
     <np-toggle [formField]="form.isAvailable" label="Available to order" />
-    <bb-image-upload [(url)]="imageUrl" label="Add a dish photo" aspectRatio="4 / 3" />
+    <bb-image-upload
+      [(url)]="imageUrl"
+      endpoint="menu-images"
+      label="Add a dish photo"
+      aspectRatio="4 / 3"
+    />
   </div>
   <div class="bb-dialog__actions">
     <np-button variant="soft" severity="secondary" label="Cancel" (clicked)="ref.close()" />

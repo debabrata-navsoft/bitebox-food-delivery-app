@@ -35,11 +35,11 @@ def detect_image_type(data: bytes) -> str | None:
 
 
 class ImageStorage(Protocol):
-    def save(self, data: bytes, extension: str) -> str: ...
+    def save(self, data: bytes, extension: str, folder: str) -> str: ...
 
 
 class LocalStorage:
-    def save(self, data: bytes, extension: str) -> str:
+    def save(self, data: bytes, extension: str, folder: str) -> str:  # one flat local directory
         directory = settings.UPLOAD_DIR / "images"
         directory.mkdir(parents=True, exist_ok=True)
         name = f"{uuid.uuid4()}.{extension}"
@@ -61,14 +61,14 @@ def configure_cloudinary() -> None:
 
 
 class CloudinaryStorage:
-    def save(self, data: bytes, extension: str) -> str:
+    def save(self, data: bytes, extension: str, folder: str) -> str:
         import cloudinary
         import cloudinary.uploader
 
         configure_cloudinary()
         result = cloudinary.uploader.upload(
             data,
-            folder=settings.CLOUDINARY_FOLDER,
+            folder=f"{settings.CLOUDINARY_FOLDER}/{folder}",  # e.g. bitebox/review-image
             resource_type="image",
             unique_filename=True,
             overwrite=False,
@@ -125,7 +125,8 @@ def use_image_storage(replacement: ImageStorage) -> Iterator[None]:
         _override = previous
 
 
-def save_image(data: bytes) -> dict[str, object]:
+def save_image(data: bytes, folder: str) -> dict[str, object]:
+    """`folder`: what the image is for (Cloudinary sub-folder, e.g. "restaurant-image")."""
     kind = detect_image_type(data)
     if kind is None:
         raise ApiError(
@@ -138,7 +139,7 @@ def save_image(data: bytes) -> dict[str, object]:
             415, "This image file is damaged. Try another one.", code="UNSUPPORTED_MEDIA_TYPE"
         ) from None
     try:
-        url = storage().save(data, kind)
+        url = storage().save(data, kind, folder)
     except Exception:
         logger.exception("Image upload failed")
         raise ApiError(

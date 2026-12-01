@@ -298,7 +298,7 @@ def test_uploaded_review_photos_are_stored_without_location() -> None:
     class Keep:
         saved: list[bytes] = []
 
-        def save(self, data: bytes, extension: str) -> str:
+        def save(self, data: bytes, extension: str, folder: str) -> str:
             self.saved.append(data)
             return "https://images.example/x.jpg"
 
