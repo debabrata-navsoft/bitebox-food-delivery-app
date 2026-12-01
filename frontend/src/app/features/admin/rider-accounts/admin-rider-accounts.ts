@@ -5,10 +5,10 @@ import {
   RiderAccountRow,
 } from '../../../core/services/admin/admin-rider-accounts.service';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { DataTable, TableColumn } from '../../../shared/components/data-table/data-table';
+import { DataTable, TableAction, TableColumn } from '../../../shared/components/data-table/data-table';
 import { VEHICLE_LABEL } from '../../../core/models/checkout.models';
 import { RIDER_VERIFICATION_LABEL, RIDER_VERIFICATION_TONE } from '../../../core/models/order-management.models';
-import { accountStatusBadge, personColumn, ratingColumn, viewEditActions } from '../account-list';
+import { accountStatusBadge, personColumn, ratingColumn, statusAction, viewEditActions } from '../account-list';
 import {
   JOINED_SECTION,
   KYC_SECTION,
@@ -90,7 +90,8 @@ export class AdminRiderAccounts {
       ],
     },
   ];
-  protected readonly actions = viewEditActions<RiderAccountRow>('/admin/delivery-partner-accounts', () =>
-    this.auth.can('riders:edit'),
-  );
+  protected readonly actions: TableAction<RiderAccountRow>[] = [
+    ...viewEditActions<RiderAccountRow>('/admin/delivery-partner-accounts', () => this.auth.can('riders:edit')),
+    statusAction<RiderAccountRow>('riders', this.list), // a rider no longer active also goes offline
+  ];
 }

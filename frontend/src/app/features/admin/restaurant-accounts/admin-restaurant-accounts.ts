@@ -5,8 +5,8 @@ import {
   RestaurantAccountRow,
 } from '../../../core/services/admin/admin-restaurant-accounts.service';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { DataTable, TableColumn } from '../../../shared/components/data-table/data-table';
-import { accountStatusBadge, ratingColumn, shortId, viewEditActions } from '../account-list';
+import { DataTable, TableAction, TableColumn } from '../../../shared/components/data-table/data-table';
+import { accountStatusBadge, ratingColumn, shortId, statusAction, viewEditActions } from '../account-list';
 import { JOINED_SECTION, KYC_SECTION, accountSorts, accountStatusSection } from '../filter-sections';
 import { ListToolbar } from '../../../shared/components/list-toolbar/list-toolbar';
 import { FilterSection } from '../../../shared/components/filter-panel/filter-panel.models';
@@ -78,7 +78,9 @@ export class AdminRestaurantAccounts {
       sub: (r) => (r.status === 'approved' && !r.isAcceptingOrders ? 'Closed for orders' : null),
     },
   ];
-  protected readonly actions = viewEditActions<RestaurantAccountRow>('/admin/restaurant-accounts', () =>
-    this.auth.can('restaurants:edit'),
-  );
+  protected readonly actions: TableAction<RestaurantAccountRow>[] = [
+    ...viewEditActions<RestaurantAccountRow>('/admin/restaurant-accounts', () => this.auth.can('restaurants:edit')),
+    // The owner's account (approving or suspending the restaurant itself is on its page).
+    statusAction<RestaurantAccountRow>('restaurants', this.list, (r) => r.owner),
+  ];
 }

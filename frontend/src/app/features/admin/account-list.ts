@@ -1,4 +1,15 @@
+import { inject } from '@angular/core';
 import { SelectOption } from 'nexprime';
+import { AuthService } from '../../core/auth/auth.service';
+import { AdminUsersService } from '../../core/services/admin/admin-users.service';
+import { NotificationService } from '../../core/services/notification.service';
+import {
+  AccountKind,
+  AccountStatusData,
+  openAccountStatus,
+  statusChanged,
+} from '../../shared/components/account-status-dialog/account-status-dialog';
+import { BbDialog } from '../../shared/dialog/bb-dialog';
 import { USER_STATUS_META, UserStatus } from '../../core/models/user.models';
 import {
   TableAction,
@@ -81,3 +92,37 @@ export const ratingColumn = <T>(get: (row: T) => Rating): TableColumn<T> => ({
   },
   align: 'end',
 });
+
+type StatusAccount = AccountStatusData['user'] & { id: string };
+
+/**
+ * The "Change status" row action: suspend, block or reactivate an account (the row's own, or
+ * `account(row)`; null when it has none), for admins who may; `list` reloads after. Call it in a
+ * field initializer (it injects what it needs).
+ */
+export function statusAction<T>(
+  kind: Exclude<AccountKind, 'admins'>,
+  list: { reload(): void },
+  account = (row: T) => row as StatusAccount | null,
+): TableAction<T> {
+  const auth = inject(AuthService);
+  const dialog = inject(BbDialog);
+  const notify = inject(NotificationService);
+  const users = inject(AdminUsersService);
+  return {
+    icon: 'shield-alert',
+    label: 'Change status',
+    show: (row) => !!account(row) && auth.can(`${kind}:status`, 'accounts:suspend'),
+    run: (row) => {
+      const user = account(row)!;
+      openAccountStatus(dialog, {
+        user,
+        kind,
+        save: (status, reason) => users.setStatus(user.id, status, reason),
+      }).subscribe((updated) => {
+        notify.success(statusChanged(updated));
+        list.reload();
+      });
+    },
+  };
+}

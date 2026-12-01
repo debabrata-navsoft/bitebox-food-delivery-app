@@ -354,7 +354,8 @@ REST_FRAMEWORK = {
     # Deny by default; public views say `permission_classes = PUBLIC` (common/permissions.py).
     "DEFAULT_PERMISSION_CLASSES": ["common.permissions.IsSignedIn"],
     "UNAUTHENTICATED_USER": None,
-    # Proxies in front of the API (nginx = 1), so rate limits see the real client IP.
+    # Proxies in front of the API (nginx or Vercel = 1), so rate limits, the audit log and sign-in
+    # history see the real client IP (common/http.py#client_ip).
     "NUM_PROXIES": env.int("TRUST_PROXY", default=0),
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }

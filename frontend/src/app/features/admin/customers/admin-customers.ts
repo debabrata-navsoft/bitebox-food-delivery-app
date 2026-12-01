@@ -5,17 +5,14 @@ import { AdminUsersService, CustomerRow } from '../../../core/services/admin/adm
 import { ListToolbar } from '../../../shared/components/list-toolbar/list-toolbar';
 import { FilterSection } from '../../../shared/components/filter-panel/filter-panel.models';
 import { filterOptions, filteredList } from '../../../shared/list/filtered-list';
-import { NotificationService } from '../../../core/services/notification.service';
-import { openAccountStatus, statusChanged } from '../../../shared/components/account-status-dialog/account-status-dialog';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { BbDialog } from '../../../shared/dialog/bb-dialog';
 import {
   BbCell,
   DataTable,
   TableAction,
   TableColumn,
 } from '../../../shared/components/data-table/data-table';
-import { accountStatusBadge, personColumn, viewEditActions } from '../account-list';
+import { accountStatusBadge, personColumn, statusAction, viewEditActions } from '../account-list';
 import { JOINED_SECTION, accountSorts, accountStatusSection } from '../filter-sections';
 
 /**
@@ -31,8 +28,6 @@ import { JOINED_SECTION, accountSorts, accountStatusSection } from '../filter-se
 })
 export class AdminCustomers {
   private readonly api = inject(AdminUsersService);
-  private readonly dialog = inject(BbDialog);
-  private readonly notify = inject(NotificationService);
   private readonly auth = inject(AuthService);
 
   protected readonly filterSections: FilterSection[] = [
@@ -70,22 +65,6 @@ export class AdminCustomers {
   ];
   protected readonly actions: TableAction<CustomerRow>[] = [
     ...viewEditActions<CustomerRow>('/admin/customers', () => this.auth.can('customers:edit')),
-    {
-      icon: 'shield-alert',
-      label: 'Change status',
-      run: (c) => this.changeStatus(c),
-      show: () => this.auth.can('customers:status', 'accounts:suspend'),
-    },
+    statusAction<CustomerRow>('customers', this.list),
   ];
-
-  protected changeStatus(c: CustomerRow): void {
-    openAccountStatus(this.dialog, {
-      user: c,
-      kind: 'customers',
-      save: (status, reason) => this.api.setStatus(c.id, status, reason),
-    }).subscribe((u) => {
-      this.notify.success(statusChanged(u));
-      this.list.reload();
-    });
-  }
 }

@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.notifications.senders import sms_enabled
 from common.api import ApiError, ok
+from common.http import client_ip
 from common.permissions import PUBLIC, IsSignedIn
 from common.schema import envelope, errors
 from common.throttling import rate_limit
@@ -62,10 +63,9 @@ CODE_SENT = envelope(
 
 
 def _meta(request: Request) -> services.RequestMeta:
-    # X-Forwarded-For may be "client, proxy1, proxy2" — take the first (real client) IP.
-    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    ip = (xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR") or "") or None
-    return services.RequestMeta(ip=ip, user_agent=request.META.get("HTTP_USER_AGENT", ""))
+    return services.RequestMeta(
+        ip=client_ip(request), user_agent=request.META.get("HTTP_USER_AGENT", "")
+    )
 
 
 def _cookie_options() -> dict[str, Any]:
