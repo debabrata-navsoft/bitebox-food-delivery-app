@@ -26,6 +26,15 @@
   overflow-wrap: anywhere;
 }
 
+// Who wrote it and when; an `[action]` (e.g. Report) sits at the end of the same line.
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--bb-space-2);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

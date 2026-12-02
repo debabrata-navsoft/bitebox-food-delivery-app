@@ -43,7 +43,7 @@
 
 .report {
   display: flex;
-  justify-content: flex-end;
+  margin-left: auto; // the end of the name and date line
   font-size: 0.85rem;
   --bb-icon-size: 16px;
 }

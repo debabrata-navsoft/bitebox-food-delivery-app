@@ -49,7 +49,7 @@
       <li>
         <bb-review-card [review]="r" [responder]="responder()" [showFood]="subject().kind === 'restaurant'">
           @if (canReport()) {
-            <div class="report">
+            <div action class="report">
               @if (reported().has(r.id)) {
                 <span class="bb-muted">Reported</span>
               } @else {

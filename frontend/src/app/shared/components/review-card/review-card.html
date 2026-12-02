@@ -22,16 +22,19 @@
       }
     </ul>
   }
-  <p class="meta">
-    <span class="author">{{ r.authorName }}</span>
-    @if (r.verifiedOrder) {
-      <span class="verified"><np-icon name="badge-check" class="mat-icon" matButtonIcon />Verified order</span>
-    }
-    <span>· <time [attr.datetime]="r.createdAt">{{ r.createdAt | date: 'd MMM y' }}</time></span>
-    @if (r.editedAt) {
-      <span>· edited</span>
-    }
-  </p>
+  <div class="meta-row">
+    <p class="meta">
+      <span class="author">{{ r.authorName }}</span>
+      @if (r.verifiedOrder) {
+        <span class="verified"><np-icon name="badge-check" class="mat-icon" matButtonIcon />Verified order</span>
+      }
+      <span>· <time [attr.datetime]="r.createdAt">{{ r.createdAt | date: 'd MMM y' }}</time></span>
+      @if (r.editedAt) {
+        <span>· edited</span>
+      }
+    </p>
+    <ng-content select="[action]" />
+  </div>
   @if (r.response; as reply) {
     <bb-review-reply [reply]="reply" [responder]="responder()" />
   }
