@@ -155,10 +155,14 @@
   }
 }
 
-// Form fields: up to three per row (one on phones), each at least 240px wide.
+// Form fields: up to three per row (one on phones), each at least 240px wide. The column minimum
+// is also a third of the row, so a wide card never fits a fourth (it squeezed the mobile number).
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(max(240px, calc((100% - 2 * var(--bb-space-4)) / 3)), 1fr)
+  );
   gap: var(--bb-space-3) var(--bb-space-4);
   align-items: start;
 
@@ -166,6 +170,29 @@
   &.one-column {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  // The mobile number (country picker + number) needs more room: a full row while the form has
+  // two columns (the next field fills the gap beside the name), then name, number and gender on
+  // one row with the number column wider.
+  @container (min-width: 500px) and (max-width: 759px) {
+    grid-auto-flow: row dense;
+
+    bb-phone-input {
+      grid-column: 1 / -1;
+      max-width: 420px; // its own row, but not stretched across the card
+    }
+  }
+
+  @container (min-width: 760px) {
+    &:not(.one-column) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+  }
+}
+
+// What the fields' container query measures.
+.bb-form:has(> .fields) {
+  container-type: inline-size;
 }
 
 .actions {
