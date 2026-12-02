@@ -8,7 +8,7 @@
       "destination": "https://bitebox-python-backend.vercel.app/api/:match*"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ],

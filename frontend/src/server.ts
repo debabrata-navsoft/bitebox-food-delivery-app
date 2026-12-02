@@ -69,6 +69,10 @@ app.use(
   }),
 );
 
+// A file that isn't there (a wrong icon name, an old build's chunk) is a 404, never the app's
+// page: <np-icon> would put that page, launch splash included, inside the screen.
+app.use((req, res, next) => (/\.[a-z0-9]+$/i.test(req.path) ? res.sendStatus(404) : next()));
+
 app.use((req, res, next) => {
   const dev = isDev(req.headers.host);
   angularApp
