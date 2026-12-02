@@ -155,36 +155,21 @@
   }
 }
 
-// Form fields: up to three per row (one on phones), each at least 240px wide. The column minimum
-// is also a third of the row, so a wide card never fits a fourth (it squeezed the mobile number).
+// Form fields, by the form's width: one per row, then two even columns (name | mobile number,
+// gender | date of birth), then three with the mobile number's column wider (it holds the country
+// picker too). Change password stays one under another.
 .fields {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(max(240px, calc((100% - 2 * var(--bb-space-4)) / 3)), 1fr)
-  );
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--bb-space-3) var(--bb-space-4);
   align-items: start;
 
-  // Change password: one field under another.
-  &.one-column {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  // The mobile number (country picker + number) needs more room: a full row while the form has
-  // two columns (the next field fills the gap beside the name), then name, number and gender on
-  // one row with the number column wider.
-  @container (min-width: 500px) and (max-width: 759px) {
-    grid-auto-flow: row dense;
-
-    bb-phone-input {
-      grid-column: 1 / -1;
-      max-width: 420px; // its own row, but not stretched across the card
+  &:not(.one-column) {
+    @container (min-width: 560px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
 
-  @container (min-width: 760px) {
-    &:not(.one-column) {
+    @container (min-width: 900px) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
     }
   }
