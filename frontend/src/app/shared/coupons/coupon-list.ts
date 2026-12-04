@@ -5,9 +5,6 @@ import { NotificationService } from '../../core/services/notification.service';
 import { optionsSection } from '../list/filtered-list';
 import { COUPON_STATUS_LABEL } from '../../core/models/checkout.models';
 
-// Helpers shared by the admin coupon list, the review queue and the restaurant's offers.
-
-/** Filters panel sections of both lists. */
 export const COUPON_STATUS_SECTION = optionsSection('status', 'Status', COUPON_STATUS_LABEL);
 export const DISCOUNT_TYPE_SECTION = optionsSection('discountType', 'Discount', {
   percent: 'Percentage off',
@@ -15,14 +12,9 @@ export const DISCOUNT_TYPE_SECTION = optionsSection('discountType', 'Discount', 
   free_delivery: 'Free delivery',
 });
 
-/** A resource's value, or undefined while loading or after an error (`value()` throws then). */
 export const loaded = <T>(resource: Resource<T>): T | undefined =>
   resource.hasValue() ? resource.value() : undefined;
 
-/**
- * Runs one row's action: marks the row busy, then toasts the result and refreshes, or toasts
- * the error. Call in an injection context.
- */
 export function rowActions(refresh: () => void) {
   const notify = inject(NotificationService);
   const busy = signal<string | null>(null);

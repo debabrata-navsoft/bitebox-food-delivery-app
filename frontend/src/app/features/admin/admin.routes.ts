@@ -1,10 +1,6 @@
 import { Routes } from '@angular/router';
 import { permissionGuard as can } from '../../core/guards/auth.guards';
 
-/**
- * One admin panel for every admin role. Each route needs a permission (mirroring the API);
- * without it the guard sends the admin to their own dashboard (ROLE_META[role].home).
- */
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',

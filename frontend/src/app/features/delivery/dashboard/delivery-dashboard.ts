@@ -78,13 +78,11 @@ export class DeliveryDashboard {
   protected readonly switching = signal(false);
   protected readonly availabilityError = signal<string | null>(null);
   protected readonly stats = signal<RiderStats | null>(null);
-  /** When the API has no /delivery/stats: hide the figures. */
   protected readonly statsUnavailable = signal(false);
   protected readonly detectedPlace = this.session.detectedPlace;
 
   protected readonly profile = this.session.profile;
   protected readonly online = this.session.online;
-  /** Shown until BiteBox has verified the rider (they cannot go online before). */
   protected readonly verification = computed(() => {
     const v = this.profile()?.verification;
     return v && v.status !== 'approved' ? v : null;
@@ -107,7 +105,6 @@ export class DeliveryDashboard {
     inBackground(this.rider.stats()).subscribe({
       next: (stats) => this.stats.set(stats),
       error: (err: unknown) => {
-        // 404: the Node API (no figures endpoint). Other errors: keep the last figures.
         if (err instanceof HttpErrorResponse && err.status === 404) this.statsUnavailable.set(true);
       },
     });
@@ -117,13 +114,11 @@ export class DeliveryDashboard {
     const fix = this.gps.fix();
     return fix ? { latitude: fix.latitude, longitude: fix.longitude } : null;
   });
-  // The request's countdown and popup belong to the whole rider panel (RiderSession).
   protected readonly offerSecondsLeft = this.session.offerSecondsLeft;
   protected readonly offerProgress = this.session.offerProgress;
   protected readonly openOffer = () => this.session.openOffer();
 
   constructor() {
-    // Once per online session: the place name and the "location detected" popup.
     effect(() => {
       const online = this.online();
       const fix = this.gps.fix();
@@ -142,7 +137,6 @@ export class DeliveryDashboard {
     });
   }
 
-  /** "Change" or "Add": the vehicle dialog; the saved profile updates the dashboard. */
   protected editVehicle(): void {
     openVehicleDialog(this.bbDialog, this.profile()).subscribe((profile) =>
       this.data.update((d) => (d ? { ...d, profile } : d)),

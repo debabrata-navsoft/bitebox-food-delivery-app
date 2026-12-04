@@ -65,15 +65,8 @@ const SOURCE_TEXT: Record<AvailabilityChange['source'], string> = {
   system: 'BiteBox (automatic)',
 };
 
-/**
- * The record tabs of the Account management profiles (customers, restaurants, riders). Each
- * reuses an area's own admin list with an account filter, so an admin sees a tab only with that
- * area's permission (`needs`; the API checks it too). Call in an injection context; ids are read
- * when a tab loads.
- */
 export function accountTabs() {
   const { day, range } = dateText();
-  /** A date-and-time column. */
   const when = <T>(label: string, at: (row: T) => string | null | undefined): TableColumn<T> => ({
     label,
     date: at,
@@ -94,7 +87,6 @@ export function accountTabs() {
   const riders = inject(AdminRiderAccountsService);
 
   return {
-    /** Orders of a customer, a restaurant or a rider; each opens its details. */
     orders: (by: 'customer' | 'restaurant' | 'rider', id: Id): ListTab<Order> => ({
       id: 'orders',
       label: by === 'rider' ? 'Deliveries' : 'Orders',
@@ -126,8 +118,7 @@ export function accountTabs() {
       needs: 'finance:view',
       empty: 'No payments yet.',
       fetch: (page, limit) => payments.payments({ customer: customer(), page, limit }),
-      // Each payment opens its order's page, as on Finance → Transactions.
-      // Rows open only for admins who can see orders.
+
       open: auth.can('orders:view')
         ? (p) => p.order && void router.navigate(['/admin/orders', p.order.id])
         : undefined,
@@ -330,11 +321,6 @@ export function accountTabs() {
   };
 }
 
-/**
- * A profile's record tabs: `build` picks them from `accountTabs()`. `strip` lists the ones this
- * admin may see (for bb-tab-strip); `open` holds the active one, or nothing on another tab.
- * Call in an injection context.
- */
 export function recordTabs(
   active: Signal<string>,
   build: (t: ReturnType<typeof accountTabs>) => AnyListTab[],
@@ -347,7 +333,6 @@ export function recordTabs(
         .filter((t) => !t.needs || auth.can(t.needs))
         .map((t) => ({ id: t.id, label: t.label, content: '' })),
     ),
-    // A list (of at most one) so the table is created afresh for each tab.
     open: computed(() => tabs.filter((t) => t.id === active())),
   };
 }

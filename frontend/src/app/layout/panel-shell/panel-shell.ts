@@ -42,13 +42,10 @@ import { DESKTOP_UP, mediaQuery } from '../../shared/utils/media-query';
 export interface NavItem {
   label: string;
   icon: string;
-  /** Page link; a group (with `children`) has none of its own. */
   link?: string;
-  /** Query params of the link, e.g. `{ role: 'customer' }`; the link is active only with them. */
   query?: Params;
   exact?: boolean;
   badge?: Signal<number>;
-  /** Makes the item an expandable group of sub-links. */
   children?: NavItem[];
 }
 
@@ -98,7 +95,6 @@ export class PanelShell {
 
   private readonly url = currentUrl();
 
-  /** A link with query params (e.g. Users by role) is active on its page with those params. */
   protected readonly withQuery: IsActiveMatchOptions = {
     paths: 'exact',
     queryParams: 'subset',
@@ -106,12 +102,15 @@ export class PanelShell {
     fragment: 'ignored',
   };
 
-  /** Groups whose page is open; they start expanded (a manual toggle wins until the next navigation). */
   protected readonly openGroups = linkedSignal(
-    () => new Set(this.navItems().filter((g) => this.groupActive(g)).map((g) => g.label)),
+    () =>
+      new Set(
+        this.navItems()
+          .filter((g) => this.groupActive(g))
+          .map((g) => g.label),
+      ),
   );
 
-  /** A closed group shows the total of its links' badges, so nothing waiting is hidden. */
   protected groupBadge(group: NavItem): number {
     return (group.children ?? []).reduce((sum, child) => sum + (child.badge?.() ?? 0), 0);
   }
@@ -126,7 +125,6 @@ export class PanelShell {
 
   protected readonly isDesktop = mediaQuery(DESKTOP_UP, true);
 
-  /** Desktop: the sidebar narrowed to an icon rail for more room (remembered on this device). */
   private readonly collapsed = signal(false);
   protected readonly rail = computed(() => this.isDesktop() && this.collapsed());
 
@@ -135,11 +133,8 @@ export class PanelShell {
     localStorage.setItem(SIDEBAR_KEY, this.collapsed() ? '1' : '0');
   }
 
-  // Rail group menus have no backdrop (it would swallow the click on the next icon): one menu at
-  // a time, and a click outside the menus and their icons closes it.
   private openRailMenu: MatMenuTrigger | null = null;
 
-  // (Closing a menu that is already closed does nothing, so the last one opened is enough.)
   protected railMenuOpened(trigger: MatMenuTrigger): void {
     if (this.openRailMenu !== trigger) this.openRailMenu?.closeMenu();
     this.openRailMenu = trigger;
@@ -151,7 +146,6 @@ export class PanelShell {
     }
   }
 
-  /** Rail: a group icon is highlighted while one of its pages is open. */
   protected groupActive(group: NavItem): boolean {
     const path = this.url().split(/[?#]/)[0];
     return !!group.children?.some((c) => c.link && path.startsWith(c.link));
