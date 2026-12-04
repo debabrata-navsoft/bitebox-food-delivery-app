@@ -1,7 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
-import { Observable, catchError, filter, forkJoin, map, merge, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, merge, of, switchMap } from 'rxjs';
 import { AuthService } from '../../auth/auth.service';
 import { inBackground } from '../page-loader';
 import { pollWhileVisible } from '../poll';
@@ -19,15 +18,15 @@ const whenAllowed = <T>(allowed: boolean, request: () => Observable<T>): Observa
 /**
  * What is waiting for an admin's decision: restaurant applications and delivery partners'
  * documents in review. Shared by the sidebar badges and the dashboards' review shortcuts. The admin
- * layout calls `watch()`; counts refresh every minute while the tab is visible, after each
- * navigation, and as soon as an admin approves, rejects or verifies something (`reviewChanges`).
+ * layout calls `watch()`; counts refresh every minute while the tab is visible, and as soon as
+ * this admin approves, rejects or verifies something (`reviewChanges`). Not on every page change:
+ * that sent two requests per click for numbers that rarely move.
  */
 @Injectable({ providedIn: 'root' })
 export class AdminReviewCounts {
   private readonly auth = inject(AuthService);
   private readonly catalog = inject(AdminCatalogService);
   private readonly orders = inject(AdminOrdersService);
-  private readonly router = inject(Router);
 
   /** Every restaurant status's count (null: not allowed or not loaded). */
   readonly restaurants = signal<Record<RestaurantStatus, number> | null>(null);
@@ -51,14 +50,9 @@ export class AdminReviewCounts {
 
   /** Keeps the counts fresh while the caller (the admin layout) lives. */
   watch(destroyRef: DestroyRef = inject(DestroyRef)): this {
-    // Also after each navigation and right after an approval or verification change.
-    const reload = merge(
-      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)),
-      reviewChanges,
-    ).pipe(switchMap(() => inBackground(this.load())));
     merge(
       pollWhileVisible(() => this.load(), POLL_MS),
-      reload,
+      reviewChanges.pipe(switchMap(() => inBackground(this.load()))),
     )
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe();
