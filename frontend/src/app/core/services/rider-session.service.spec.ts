@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
@@ -46,13 +47,15 @@ describe('RiderSession', () => {
   const info = vi.fn();
   const closed = new Subject<string | undefined>();
   const close = vi.fn(() => closed.next(undefined));
+  const connected = signal(false);
+  const load = vi.fn(() => dashboards);
 
   function create() {
     TestBed.configureTestingModule({
       providers: [
         RiderSession,
-        { provide: RiderService, useValue: { dashboard: () => dashboards } },
-        { provide: RealtimeService, useValue: { orderUpdates$: new Subject() } },
+        { provide: RiderService, useValue: { dashboard: load } },
+        { provide: RealtimeService, useValue: { orderUpdates$: new Subject(), connected } },
         { provide: RiderGps, useValue: { update: vi.fn(), stop: vi.fn() } },
         { provide: NotificationService, useValue: { info, success: vi.fn(), error: vi.fn() } },
         { provide: BbDialog, useValue: { open } },
@@ -66,6 +69,22 @@ describe('RiderSession', () => {
     open.mockReset().mockReturnValue({ closed, close });
     info.mockReset();
     close.mockClear();
+    load.mockClear();
+    connected.set(false);
+  });
+
+  it('catches up when the live connection comes back, not when it first connects', () => {
+    create();
+    TestBed.tick();
+    const before = load.mock.calls.length;
+    connected.set(true); // first connection: the first load already covers it
+    TestBed.tick();
+    expect(load).toHaveBeenCalledTimes(before);
+    connected.set(false); // lost: nothing to ask yet
+    TestBed.tick();
+    connected.set(true); // back: catch up once
+    TestBed.tick();
+    expect(load).toHaveBeenCalledTimes(before + 1);
   });
 
   it('shows a request once, wherever the rider is, and closes it when it is gone', () => {

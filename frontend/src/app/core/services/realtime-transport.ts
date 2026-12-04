@@ -63,6 +63,7 @@ export class DjangoSocketTransport implements RealtimeTransport {
   private nextId = 1;
   private attempts = 0;
   private heartbeat: ReturnType<typeof setInterval> | null = null;
+  private lastHeard = 0; // when the server last sent anything (pongs included)
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -132,6 +133,7 @@ export class DjangoSocketTransport implements RealtimeTransport {
   }
 
   private receive(raw: unknown): void {
+    this.lastHeard = Date.now();
     let frame: { type?: string; id?: number; data?: unknown };
     try {
       frame = JSON.parse(String(raw));
@@ -142,7 +144,7 @@ export class DjangoSocketTransport implements RealtimeTransport {
       case 'ready':
         this.ready = true;
         this.attempts = 0;
-        this.heartbeat = setInterval(() => this.ws?.send('{"type":"ping"}'), HEARTBEAT_MS);
+        this.heartbeat = setInterval(() => this.beat(), HEARTBEAT_MS);
         this.events.fire('connect');
         return;
       case 'ack': {
@@ -159,6 +161,15 @@ export class DjangoSocketTransport implements RealtimeTransport {
       default:
         if (frame.type) this.events.fire(frame.type, frame.data);
     }
+  }
+
+  /** Pings; after two silent heartbeats (a half-open socket on a phone that switched networks)
+   * reconnects, reporting `disconnect` so pages poll meanwhile. */
+  private beat(): void {
+    if (Date.now() - this.lastHeard < 2 * HEARTBEAT_MS)
+      return void this.ws?.send('{"type":"ping"}');
+    this.drop();
+    this.scheduleRetry();
   }
 
   /** Detach and close the current socket without triggering a reconnect. */

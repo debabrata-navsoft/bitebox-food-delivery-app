@@ -132,4 +132,20 @@ describe('DjangoSocketTransport', () => {
     transport.send('track:leave', { orderId: 'o1' });
     expect(latest().sent.at(-1)).toEqual({ type: 'track:leave', data: { orderId: 'o1' } });
   });
+
+  it('reconnects a socket that went silent (no pong), reporting disconnect meanwhile', () => {
+    const disconnected = vi.fn();
+    transport.on('disconnect', disconnected);
+    signIn();
+    vi.advanceTimersByTime(25_000);
+    latest().serverSends({ type: 'pong' }); // alive
+    vi.advanceTimersByTime(25_000);
+    expect(sockets).toHaveLength(1);
+
+    vi.advanceTimersByTime(50_000); // two heartbeats without a word
+    expect(disconnected).toHaveBeenCalledTimes(1);
+    expect(sockets[0].closedWith).toBe(1000);
+    vi.advanceTimersByTime(1000);
+    expect(sockets).toHaveLength(2); // a fresh socket
+  });
 });

@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { EMPTY, Observable, catchError, interval, of, switchMap } from 'rxjs';
+import { EMPTY, Observable, catchError, filter, interval, of, skip, switchMap } from 'rxjs';
 import {
   OfferDecision,
   OfferDialog,
@@ -15,6 +15,7 @@ import { NotificationService } from './notification.service';
 import { RiderService } from './order-management.service';
 import { inBackground } from './page-loader';
 import { liveRefresh } from './poll';
+import { RealtimeService } from './realtime.service';
 import { RiderGps } from './rider-gps.service';
 
 const POLL_MS = 30_000;
@@ -43,6 +44,7 @@ export class RiderSession {
   private readonly gps = inject(RiderGps);
   private readonly dialog = inject(BbDialog);
   private readonly router = inject(Router);
+  private readonly realtime = inject(RealtimeService);
   private offerDialog: BbDialogRef<OfferDecision, OfferDialog> | null = null;
 
   readonly data = signal<RiderDashboard | null>(null);
@@ -74,12 +76,18 @@ export class RiderSession {
           return of(null);
         }),
       );
-    // Order events refresh at once; the timed poll only asks the server while the rider is online
-    // (or before the first load), so offline riders browsing their history cost nothing.
-    const poll = () => (this.online() || !this.data() ? reload() : EMPTY);
+    // Order events (new offers too) refresh at once; the timed poll is only the fallback for an
+    // online rider without a live connection (and the first load).
+    const poll = () =>
+      !this.data() || (this.online() && !this.realtime.connected()) ? reload() : EMPTY;
     liveRefresh(poll, { pollMs: POLL_MS, debounceMs: 200 })
       .pipe(takeUntilDestroyed())
       .subscribe((d) => d && this.apply(d));
+
+    // Reconnected (not the first connection): catch up on what was sent meanwhile.
+    toObservable(this.realtime.connected)
+      .pipe(filter(Boolean), skip(1), takeUntilDestroyed())
+      .subscribe(() => this.refresh());
 
     effect(() => {
       const online = this.online();
