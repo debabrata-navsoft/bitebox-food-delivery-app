@@ -1,4 +1,4 @@
-import { DestroyRef } from '@angular/core';
+import { DestroyRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { RestaurantActiveOrders, RestaurantOrder } from '../models/order-management.models';
@@ -25,6 +25,7 @@ describe('RestaurantOrderBoard', () => {
   const api = { active: vi.fn() };
   const notify = { info: vi.fn() };
   let live: Subject<OrderEvent>;
+  const connected = signal(false);
   let service: RestaurantOrderBoard;
 
   beforeEach(() => {
@@ -35,11 +36,15 @@ describe('RestaurantOrderBoard', () => {
     });
     notify.info.mockReset();
     live = new Subject();
+    connected.set(false);
     TestBed.configureTestingModule({
       providers: [
         { provide: RestaurantOrdersService, useValue: api },
         { provide: NotificationService, useValue: notify },
-        { provide: RealtimeService, useValue: { orderUpdates$: live.asObservable() } },
+        {
+          provide: RealtimeService,
+          useValue: { orderUpdates$: live.asObservable(), connected },
+        },
       ],
     });
     service = TestBed.inject(RestaurantOrderBoard);
@@ -101,6 +106,26 @@ describe('RestaurantOrderBoard', () => {
     live.next({ id: '9', orderNumber: 'BB-9', status: 'confirmed', updatedAt: '' });
     vi.advanceTimersByTime(300);
     expect(api.active).toHaveBeenCalledTimes(2); // not listening once disconnected
+  });
+
+  it('with a live connection, skips the timed reload and catches up after a reconnect', () => {
+    const page = fakeDestroyRef();
+    service.connect(page.ref);
+    responses.next(board());
+    connected.set(true); // first connection
+    TestBed.tick();
+    vi.advanceTimersByTime(120_000);
+    expect(api.active).toHaveBeenCalledTimes(1); // events bring changes; no timer needed
+
+    connected.set(false); // lost: the timer takes over
+    TestBed.tick();
+    vi.advanceTimersByTime(60_000);
+    expect(api.active).toHaveBeenCalledTimes(2);
+    responses.next(board());
+    connected.set(true); // back: catch up once
+    TestBed.tick();
+    expect(api.active).toHaveBeenCalledTimes(3);
+    page.destroy();
   });
 
   it('remembers when the partner has no restaurant yet', async () => {

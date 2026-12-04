@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { Subscription, catchError, debounceTime, of, tap } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, Subscription, catchError, debounceTime, filter, of, skip, tap } from 'rxjs';
 import { RestaurantActiveOrders, RestaurantOrder } from '../models/order-management.models';
 import { errorMessage } from '../../shared/utils/api-error';
 import { NotificationService } from './notification.service';
@@ -27,13 +28,22 @@ export class RestaurantOrderBoard {
   private polling?: Subscription;
   private readonly seen = new Set<string>();
   private primed = false;
+  /** The live connection came back after a drop (not its first connect). */
+  private readonly reconnected$ = toObservable(this.realtime.connected).pipe(
+    filter(Boolean),
+    skip(1),
+  );
 
   connect(destroyRef: DestroyRef): void {
     if (this.connections++ === 0) {
-      this.polling = pollWhileVisible(() => this.fetch(), POLL_MS, this.document).subscribe();
+      // Order events refresh at once; the timed poll is only the fallback while the live
+      // connection is down (and the first load), and a reconnect catches up once.
+      const poll = () => (this.board() && this.realtime.connected() ? EMPTY : this.fetch());
+      this.polling = pollWhileVisible(poll, POLL_MS, this.document).subscribe();
       this.polling.add(
         this.realtime.orderUpdates$.pipe(debounceTime(250)).subscribe(() => this.refresh()),
       );
+      this.polling.add(this.reconnected$.subscribe(() => this.refresh()));
     }
     destroyRef.onDestroy(() => {
       if (--this.connections === 0) {
